@@ -35,6 +35,22 @@ resource "tfe_variable" "environment" {
   sensitive    = false
 }
 
+resource "tfe_run_trigger" "engine_identity_after_auth" {
+  for_each = local.identity_auth_workspaces
+
+  workspace_id  = tfe_workspace.this["engine-identity-${each.value.environment}"].id
+  sourceable_id = tfe_workspace.this[each.key].id
+}
+
+resource "tfe_workspace_settings" "auth_state_sharing" {
+  for_each = local.identity_auth_workspaces
+
+  workspace_id              = tfe_workspace.this[each.key].id
+  global_remote_state       = false
+  project_remote_state      = false
+  remote_state_consumer_ids = [tfe_workspace.this["engine-identity-${each.value.environment}"].id]
+}
+
 check "admin_workspaces_organization" {
   assert {
     condition = alltrue([

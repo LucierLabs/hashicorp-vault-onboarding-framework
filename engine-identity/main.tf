@@ -263,7 +263,7 @@ path "kv/data/{{identity.entity.metadata.app}}/{{identity.entity.metadata.sub}}/
 }
 
 path "kv/metadata/{{identity.entity.metadata.app}}/{{identity.entity.metadata.sub}}/{{identity.entity.metadata.env}}/app-data/*" {
-  capabilities = ["create", "update", "patch", "delete"]
+  capabilities = ["create", "patch"]
 }
 
 path "kv/data/{{identity.entity.metadata.app}}/{{identity.entity.metadata.sub}}/{{identity.entity.metadata.env}}/app-secrets/*" {
@@ -271,7 +271,7 @@ path "kv/data/{{identity.entity.metadata.app}}/{{identity.entity.metadata.sub}}/
 }
 
 path "kv/metadata/{{identity.entity.metadata.app}}/{{identity.entity.metadata.sub}}/{{identity.entity.metadata.env}}/app-secrets/*" {
-  capabilities = ["create", "update", "patch", "delete"]
+  capabilities = ["create", "patch"]
 }
 
 path "kv/data/{{identity.entity.metadata.app}}/{{identity.entity.metadata.env}}/app-data/*" {
@@ -279,7 +279,7 @@ path "kv/data/{{identity.entity.metadata.app}}/{{identity.entity.metadata.env}}/
 }
 
 path "kv/metadata/{{identity.entity.metadata.app}}/{{identity.entity.metadata.env}}/app-data/*" {
-  capabilities = ["create", "update", "patch", "delete"]
+  capabilities = ["create", "patch"]
 }
 
 path "kv/data/{{identity.entity.metadata.app}}/{{identity.entity.metadata.env}}/app-secrets/*" {
@@ -287,7 +287,7 @@ path "kv/data/{{identity.entity.metadata.app}}/{{identity.entity.metadata.env}}/
 }
 
 path "kv/metadata/{{identity.entity.metadata.app}}/{{identity.entity.metadata.env}}/app-secrets/*" {
-  capabilities = ["create", "update", "patch", "delete"]
+  capabilities = ["create", "patch"]
 }
 
 ${join("\n\n", [

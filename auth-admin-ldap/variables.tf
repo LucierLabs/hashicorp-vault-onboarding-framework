@@ -49,3 +49,21 @@ variable "admin_ldap_upn_domain" {
   type        = string
   description = "User principal name domain for admin LDAP authentication"
 }
+
+variable "active_directory_domains" {
+  type        = map(any)
+  description = "Active Directory domains with credential paths hidden from human admins"
+  nullable    = false
+}
+
+variable "racf_domains" {
+  type        = map(any)
+  description = "RACF domains with credential paths hidden from human admins"
+  nullable    = false
+}
+
+variable "kubernetes_clusters" {
+  type        = map(any)
+  description = "Kubernetes clusters with credential paths hidden from human admins"
+  nullable    = false
+}

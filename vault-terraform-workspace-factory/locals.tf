@@ -2,14 +2,33 @@ locals {
   organization_name = "lucierlabs"
   project_name      = "hashicorp-vault-onboarding"
 
-  vcs_repository               = "lucierlabs/hashicorp-vault-onboarding-framework"
-  vcs_branch                   = "main"
-  github_app_installation_name = "lucierlabs"
-  admin_workspaces_csv_path    = "${path.module}/../input-files/admin-workspaces.csv"
-  vault_wif_auth_path          = "jwt-terraform"
-  vault_wif_audience           = "vault.workload.identity"
-  default_vault_wif_role       = "admin-default-role"
-  identity_vault_wif_role      = "admin-engine-identity"
+  vcs_repository                = "lucierlabs/hashicorp-vault-onboarding-framework"
+  vcs_branch                    = "main"
+  github_app_installation_name  = "lucierlabs"
+  admin_workspaces_csv_path     = "${path.module}/../input-files/admin-workspaces.csv"
+  vault_wif_auth_path           = "jwt-terraform"
+  bootstrap_vault_wif_auth_path = "admin-jwt-terraform"
+  vault_wif_audience            = "vault.workload.identity"
+  default_vault_wif_role        = "admin-default-role"
+  identity_vault_wif_role       = "admin-engine-identity"
+  bootstrap_vault_wif_role      = "admin-auth-jwt-terraform"
+
+  # These auth workspaces publish aliases consumed by engine-identity.
+  # Human auth workspaces (admin LDAP and Okta OIDC) do not publish aliases there.
+  identity_auth_components = toset([
+    "auth-approle-vault",
+    "auth-jwt-azure",
+    "auth-jwt-github",
+    "auth-jwt-harness",
+    "auth-jwt-kubernetes",
+    "auth-jwt-terraform",
+    "auth-kerberos-ad",
+    "auth-ldap-ad",
+    "auth-ldap-racf",
+    "auth-msi-azure",
+    "auth-sts-aws",
+    "auth-tls-certificates",
+  ])
 
   # These addresses are intentionally explicit because each CSV environment
   # represents a separate Vault deployment. Confirm test and prod before apply.
@@ -46,8 +65,8 @@ locals {
       name              = "auth-jwt-terraform-${environment}"
       environment       = environment
       component         = "auth-jwt-terraform"
-      vault_wif_enabled = false
-      vault_wif_role    = null
+      vault_wif_enabled = true
+      vault_wif_role    = local.bootstrap_vault_wif_role
       source            = "generated"
     }
   }
@@ -68,6 +87,11 @@ locals {
     local.auth_jwt_terraform_workspaces,
     local.engine_identity_workspaces,
   )
+
+  identity_auth_workspaces = {
+    for workspace_name, workspace in local.workspaces : workspace_name => workspace
+    if contains(local.identity_auth_components, workspace.component)
+  }
 
   workspace_trigger_patterns = {
     for workspace_name, workspace in local.workspaces : workspace_name => compact([
@@ -95,7 +119,7 @@ locals {
         TFC_VAULT_PROVIDER_AUTH              = "true"
         TFC_VAULT_ADDR                       = local.vault_addrs[workspace.environment]
         TFC_VAULT_RUN_ROLE                   = workspace.vault_wif_role
-        TFC_VAULT_AUTH_PATH                  = local.vault_wif_auth_path
+        TFC_VAULT_AUTH_PATH                  = workspace.component == "auth-jwt-terraform" ? local.bootstrap_vault_wif_auth_path : local.vault_wif_auth_path
         TFC_VAULT_WORKLOAD_IDENTITY_AUDIENCE = local.vault_wif_audience
         } : "${workspace_name}:${key}" => {
         workspace_name = workspace_name

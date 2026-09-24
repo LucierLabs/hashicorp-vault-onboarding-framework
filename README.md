@@ -20,10 +20,6 @@ vault write auth/admin-jwt-terraform/config \
   bound_issuer=https://app.terraform.io
 
 vault policy write admin-auth-jwt-terraform-policy - <<'EOF'
-path "auth/token/create" {
-  capabilities = ["update"]
-}
-
 path "sys/auth/jwt-terraform" {
   capabilities = ["create", "read", "update", "delete", "sudo"]
 }
@@ -54,7 +50,7 @@ vault write auth/admin-jwt-terraform/role/admin-auth-jwt-terraform \
   token_ttl=14400
 ```
 
-Configure the `auth-jwt-terraform-<environment>` workspace to use HCP Terraform's dynamic Vault provider credentials with `TFC_VAULT_AUTH_PATH=admin-jwt-terraform`, `TFC_VAULT_RUN_ROLE=admin-auth-jwt-terraform`, and `TFC_VAULT_WORKLOAD_IDENTITY_AUDIENCE=vault.workload.identity`. This bootstrap role and policy let that workspace create and manage the regular Terraform JWT auth method and the bootstrap policy for `engine-identity`; no static Vault credential or AppRole SecretID is required. All other authentication methods and engines use admin roles defined in the regular Terraform JWT auth method.
+The workspace factory sets `TFC_VAULT_PROVIDER_AUTH=true`, the deployment's `TFC_VAULT_ADDR`, `TFC_VAULT_AUTH_PATH=admin-jwt-terraform`, `TFC_VAULT_RUN_ROLE=admin-auth-jwt-terraform`, and `TFC_VAULT_WORKLOAD_IDENTITY_AUDIENCE=vault.workload.identity` on each `auth-jwt-terraform-<environment>` workspace. This bootstrap role and policy let that workspace create and manage the regular Terraform JWT auth method and the bootstrap policy for `engine-identity`; no static Vault credential or AppRole SecretID is required. All other authentication methods and engines use admin roles defined in the regular Terraform JWT auth method.
 
 ## Configuration Secrets
 
@@ -95,14 +91,16 @@ CSV files keep one environment value per row. When using path-based VCS triggers
 
 HCP Terraform workspaces use the name `<directory>-<environment>`, such as `auth-jwt-github-dev` or `engine-identity-prod`. The Identity workspace reads auth outputs from workspaces with its own environment suffix. Administrative workspace identities are generated from `input-files/admin-workspaces.csv`; the Identity workspace retains a dedicated JWT role so it can authenticate before creating the remaining admin entities and aliases.
 
+The identity workspace currently uses the `tfe_outputs` data source. Its TFE provider needs API credentials with permission to read outputs from the auth workspaces in that environment; a sensitive `TFE_TOKEN` environment variable is one way to supply them. The factory's selective state-sharing setting applies to `terraform_remote_state`, not `tfe_outputs`. Switching to `terraform_remote_state` would use the HCP Terraform run credential and the selective state-sharing setting, while granting the consumer access to the full source state.
+
 Bootstrap each Vault deployment in this order:
 
 1. Create the bootstrap admin-jwt-terraform auth method manually.
 2. Run `auth-jwt-terraform-<environment>` with the `admin-auth-jwt-terraform` role on the bootstrap `admin-jwt-terraform` auth method so it creates the regular JWT backend, `admin-default-role`, and the explicit `admin-engine-identity` role and policy.
-3. Run `engine-identity-<environment>` with `admin-engine-identity` so it creates the admin policies, entities, and aliases from `admin-workspaces.csv`.
+3. Run `engine-identity-<environment>` with `admin-engine-identity` so it creates the admin policies, entities, and aliases from `admin-workspaces.csv`. Aliases from auth workspaces that have not run yet are skipped on this first run.
 4. Run `engine-kv-<environment>` so it creates the `admin-kv` engine for configuration secrets
 5. Populate the `admin-kv` with the configuration secrets.
-6. Run the remaining `auth-*` and `engine-*` workspaces with `admin-default-role`; their workspace claim resolves to the environment-specific admin entity and policy.
+6. Run the remaining `auth-*` and `engine-*` workspaces with `admin-default-role`; their workspace claim resolves to the environment-specific admin entity and policy. After each auth workspace that publishes aliases applies successfully, its run trigger queues `engine-identity-<environment>` to add those aliases. Apply the queued identity run to complete their onboarding.
 
 ## Independent project
 

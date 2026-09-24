@@ -1,16 +1,16 @@
 locals {
-  approle_vault_aliases    = data.tfe_outputs.auth_approle_vault.nonsensitive_values.aliases
-  jwt_azure_aliases        = data.tfe_outputs.auth_jwt_azure.nonsensitive_values.aliases
-  jwt_github_aliases       = data.tfe_outputs.auth_jwt_github.nonsensitive_values.aliases
-  jwt_harness_aliases      = data.tfe_outputs.auth_jwt_harness.nonsensitive_values.aliases
-  jwt_kubernetes_aliases   = data.tfe_outputs.auth_jwt_kubernetes.nonsensitive_values.aliases
+  approle_vault_aliases    = try(data.tfe_outputs.auth_approle_vault.nonsensitive_values.aliases, {})
+  jwt_azure_aliases        = try(data.tfe_outputs.auth_jwt_azure.nonsensitive_values.aliases, {})
+  jwt_github_aliases       = try(data.tfe_outputs.auth_jwt_github.nonsensitive_values.aliases, {})
+  jwt_harness_aliases      = try(data.tfe_outputs.auth_jwt_harness.nonsensitive_values.aliases, {})
+  jwt_kubernetes_aliases   = try(data.tfe_outputs.auth_jwt_kubernetes.nonsensitive_values.aliases, {})
   jwt_terraform_aliases    = data.tfe_outputs.auth_jwt_terraform.nonsensitive_values.aliases
-  kerberos_ad_aliases      = data.tfe_outputs.auth_kerberos_ad.nonsensitive_values.aliases
-  ldap_ad_aliases          = data.tfe_outputs.auth_ldap_ad.nonsensitive_values.aliases
-  ldap_racf_aliases        = data.tfe_outputs.auth_ldap_racf.nonsensitive_values.aliases
-  msi_azure_aliases        = data.tfe_outputs.auth_msi_azure.nonsensitive_values.aliases
-  sts_aws_aliases          = data.tfe_outputs.auth_sts_aws.nonsensitive_values.aliases
-  tls_certificates_aliases = data.tfe_outputs.auth_tls_certificates.nonsensitive_values.aliases
+  kerberos_ad_aliases      = try(data.tfe_outputs.auth_kerberos_ad.nonsensitive_values.aliases, {})
+  ldap_ad_aliases          = try(data.tfe_outputs.auth_ldap_ad.nonsensitive_values.aliases, {})
+  ldap_racf_aliases        = try(data.tfe_outputs.auth_ldap_racf.nonsensitive_values.aliases, {})
+  msi_azure_aliases        = try(data.tfe_outputs.auth_msi_azure.nonsensitive_values.aliases, {})
+  sts_aws_aliases          = try(data.tfe_outputs.auth_sts_aws.nonsensitive_values.aliases, {})
+  tls_certificates_aliases = try(data.tfe_outputs.auth_tls_certificates.nonsensitive_values.aliases, {})
 
   auth_method_aliases = merge(
     local.approle_vault_aliases,

@@ -15,3 +15,9 @@ variable "token_ttl" {
   description = "Vault token time to live in seconds"
   default     = 14400
 }
+
+variable "secret_id_ttl" {
+  type        = number
+  description = "Lifetime of generated AppRole SecretIDs in seconds"
+  default     = 14400
+}

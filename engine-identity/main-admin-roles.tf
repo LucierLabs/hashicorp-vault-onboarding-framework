@@ -11,7 +11,6 @@ resource "vault_identity_entity" "admin_entities" {
     vault_policy.admin_auth_jwt_github_policy,
     vault_policy.admin_auth_jwt_harness_policy,
     vault_policy.admin_auth_jwt_kubernetes_policy,
-    vault_policy.admin_auth_jwt_terraform_policy,
     vault_policy.admin_auth_kerberos_ad_policy,
     vault_policy.admin_auth_ldap_ad_policy,
     vault_policy.admin_auth_ldap_racf_policy,
@@ -100,6 +99,14 @@ path "sys/mounts/auth/approle-vault/tune" {
 path "auth/approle-vault/*" {
   capabilities = ["create", "read", "update", "delete", "list"]
 }
+
+path "auth/approle-vault/role/+/secret-id" {
+  capabilities = ["deny"]
+}
+
+path "auth/approle-vault/role/+/custom-secret-id" {
+  capabilities = ["deny"]
+}
 EOT
 }
 
@@ -187,31 +194,6 @@ path "auth/jwt-kubernetes-${cluster}/*" {
 }
 EOT
   ])
-}
-
-resource "vault_policy" "admin_auth_jwt_terraform_policy" {
-  name   = "admin-auth-jwt-terraform-policy"
-  policy = <<EOT
-path "sys/auth/jwt-terraform" {
-  capabilities = ["create", "read", "update", "delete", "sudo"]
-}
-
-path "sys/mounts/auth/jwt-terraform" {
-  capabilities = ["read"]
-}
-
-path "sys/mounts/auth/jwt-terraform/tune" {
-  capabilities = ["read", "update"]
-}
-
-path "auth/jwt-terraform/*" {
-  capabilities = ["create", "read", "update", "delete", "list"]
-}
-
-path "sys/policies/acl/admin-auth-*" {
-  capabilities = ["create", "read", "update", "delete"]
-}
-EOT
 }
 
 resource "vault_policy" "admin_auth_kerberos_ad_policy" {
@@ -335,6 +317,10 @@ path "auth/msi-azure/*" {
 path "admin-kv/data/auth-msi-azure/*" {
   capabilities = ["read"]
 }
+
+path "admin-kv/data/auth-msi-azure" {
+  capabilities = ["read"]
+}
 EOT
 }
 
@@ -360,6 +346,10 @@ path "auth/oidc/*" {
 path "admin-kv/data/auth-oidc-okta/*" {
   capabilities = ["read"]
 }
+
+path "admin-kv/data/auth-oidc-okta" {
+  capabilities = ["read"]
+}
 EOT
 }
 
@@ -383,6 +373,10 @@ path "auth/sts-aws/*" {
 }
 
 path "admin-kv/data/auth-sts-aws/*" {
+  capabilities = ["read"]
+}
+
+path "admin-kv/data/auth-sts-aws" {
   capabilities = ["read"]
 }
 EOT
@@ -577,7 +571,7 @@ resource "vault_policy" "admin_engine_kv_policy" {
   name   = "admin-engine-kv-policy"
   policy = <<EOT
 path "sys/mounts/kv" {
-  capabilities = ["create", "read", "update", "delete", "sudo"]
+  capabilities = ["create", "read", "update", "sudo"]
 }
 
 path "sys/mounts/kv/tune" {
@@ -585,11 +579,11 @@ path "sys/mounts/kv/tune" {
 }
 
 path "kv/config" {
-  capabilities = ["create", "read", "update", "delete"]
+  capabilities = ["create", "read", "update"]
 }
 
 path "sys/mounts/admin-kv" {
-  capabilities = ["create", "read", "update", "delete", "sudo"]
+  capabilities = ["create", "read", "update", "sudo"]
 }
 
 path "sys/mounts/admin-kv/tune" {
@@ -597,7 +591,7 @@ path "sys/mounts/admin-kv/tune" {
 }
 
 path "admin-kv/config" {
-  capabilities = ["create", "read", "update", "delete"]
+  capabilities = ["create", "read", "update"]
 }
 EOT
 }

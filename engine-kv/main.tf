@@ -3,6 +3,10 @@ resource "vault_mount" "kv" {
   type        = "kv"
   options     = { version = "2" }
   description = "KV Version 2 secret engine mount"
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "vault_kv_secret_backend_v2" "kv_backend" {
@@ -15,6 +19,10 @@ resource "vault_mount" "admin_kv" {
   type        = "kv"
   options     = { version = "2" }
   description = "Admin KV Version 2 secret engine mount"
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "vault_kv_secret_backend_v2" "admin_kv_backend" {

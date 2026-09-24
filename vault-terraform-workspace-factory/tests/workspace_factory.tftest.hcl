@@ -21,10 +21,11 @@ run "workspace_inventory" {
 
   assert {
     condition = alltrue([
-      for variable_key in keys(local.vault_wif_environment_variables) :
-      !startswith(variable_key, "auth-jwt-terraform-")
+      for environment in local.environments :
+      local.vault_wif_environment_variables["auth-jwt-terraform-${environment}:TFC_VAULT_RUN_ROLE"].value == local.bootstrap_vault_wif_role &&
+      local.vault_wif_environment_variables["auth-jwt-terraform-${environment}:TFC_VAULT_AUTH_PATH"].value == local.bootstrap_vault_wif_auth_path
     ])
-    error_message = "auth-jwt-terraform workspaces must not receive Vault WIF variables."
+    error_message = "Every auth-jwt-terraform workspace must use the bootstrap JWT WIF role and path."
   }
 
   assert {
@@ -33,5 +34,17 @@ run "workspace_inventory" {
       local.vault_wif_environment_variables["engine-identity-${environment}:TFC_VAULT_RUN_ROLE"].value == local.identity_vault_wif_role
     ])
     error_message = "Every engine-identity workspace must use the dedicated Vault WIF role."
+  }
+
+  assert {
+    condition = (
+      keys(tfe_run_trigger.engine_identity_after_auth) == keys(local.identity_auth_workspaces) &&
+      keys(tfe_workspace_settings.auth_state_sharing) == keys(local.identity_auth_workspaces) &&
+      alltrue([
+        for workspace in values(local.identity_auth_workspaces) :
+        !contains(["auth-admin-ldap", "auth-oidc-okta"], workspace.component)
+      ])
+    )
+    error_message = "Only auth workspaces whose outputs feed identity must have run triggers and state sharing."
   }
 }

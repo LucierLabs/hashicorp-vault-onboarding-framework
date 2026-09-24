@@ -14,4 +14,5 @@ resource "vault_approle_auth_backend_role" "app_role" {
 
   token_policies = []
   token_ttl      = var.token_ttl
+  secret_id_ttl  = var.secret_id_ttl
 }

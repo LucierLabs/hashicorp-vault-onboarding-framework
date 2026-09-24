@@ -4,19 +4,6 @@ variable "auth_jwt_terraform_input_file" {
   default     = "../input-files/auth-jwt-terraform.csv"
 }
 
-variable "admin_approle_secret_id" {
-  type        = string
-  description = "SecretID for the admin-auth-jwt-terraform bootstrap AppRole"
-  sensitive   = true
-  nullable    = false
-}
-
-variable "vault_addr" {
-  type        = string
-  description = "Address of the HashiCorp Vault server"
-  nullable    = false
-}
-
 variable "environments" {
   type        = set(string)
   description = "CSV environment values handled by this Vault deployment"
