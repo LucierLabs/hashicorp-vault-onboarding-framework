@@ -65,57 +65,21 @@ vault write auth/admin-jwt-terraform/role/admin-auth-jwt-terraform \
   token_ttl=14400
 ```
 
-The workspace factory sets `TFC_VAULT_PROVIDER_AUTH=true`, the deployment's `TFC_VAULT_ADDR`, `TFC_VAULT_AUTH_PATH=admin-jwt-terraform`, `TFC_VAULT_RUN_ROLE=admin-auth-jwt-terraform`, and `TFC_VAULT_WORKLOAD_IDENTITY_AUDIENCE=vault.workload.identity` on each `auth-jwt-terraform-<environment>` workspace. This bootstrap role and policy let that workspace create and manage the regular Terraform JWT auth method and the bootstrap policy for `engine-identity`; no static Vault credential or AppRole SecretID is required. All other authentication methods and engines use admin roles defined in the regular Terraform JWT auth method.
+## Bootstrap Order
 
-## Configuration Secrets
-
-All configuration secrets are stored in a KV engine called admin-kv at paths matching the names of the directories in GitHub. Terraform ephemeral resources and write-only attributes are used to securely read the secrets from the admin-kv engine and write them to the respective authentication method or engine.
-
-Per-instance engine configuration secrets use these paths and keys:
-
-- `engine-ad/<domain>`, `engine-racf/<domain>`, `auth-ldap-ad/<domain>`, and `auth-ldap-racf/<domain>` use `bindpass_wo`.
-- `engine-kubernetes/<cluster>` uses `service_account_jwt_wo`.
-- `engine-mysql/<connection>`, `engine-oracle/<connection>`, and `engine-postgres/<connection>` use `password_wo` for the privileged database connection account.
-- `engine-snowflake/<connection>` uses `private_key_wo` for the privileged Snowflake connection account.
+1. Create the bootstrap credential in the target Vault deployment.
+2. Apply [`auth-jwt-terraform-<environment>`](auth-jwt-terraform/README.md) using `admin-auth-jwt-terraform`. It creates the regular JWT mount and admin roles.
+3. Apply [`engine-identity-<environment>`](engine-identity/README.md) using `admin-engine-identity`. It creates the admin policies and workspace identities.
+4. Apply [`engine-kv-<environment>`](engine-kv/README.md), then populate `admin-kv` with the configuration secrets for the remaining components.
+5. Apply the remaining workspaces using `admin-default-role`. Apply queued Identity runs as auth workspaces publish aliases.
 
 ## Environment Configuration
 
-The HCP Terraform workspaces use the VCS workflow and set their Terraform Working Directory to the applicable `auth-*` or `engine-*` directory. The root configurations intentionally do not contain `cloud` blocks because local CLI plans and applies are outside this framework's workflow.
+Use the tfvars file for the Vault deployment ([dev](tfvars-environment/dev.tfvars), [test](tfvars-environment/test.tfvars), or [prod](tfvars-environment/prod.tfvars)). The file's `environments` set selects which application environments the deployment accepts from CSVs. For example, the `dev` deployment accepts `dev`, `dev2`, and `qa`. Each component README lists its CSV inputs, required settings, and defaults. See the [workspace factory](vault-terraform-workspace-factory/README.md) for workspace naming, tfvars selection, and run triggers.
 
-Each workspace selects one checked-in environment file through this HCP Terraform environment variable:
+## Configuration Secrets
 
-```text
-TF_CLI_ARGS=-var-file=../tfvars-environment/dev.tfvars
-```
-
-Use `test.tfvars` or `prod.tfvars` for the corresponding Vault deployment. Keep ordinary environment configuration in these files and credentials or dynamic credential settings in HCP Terraform.
-
-The `environments` set in each file defines which application environment values that Vault deployment accepts from the combined CSV inputs. Auth methods and CSV-backed engines select rows with:
-
-```hcl
-if contains(var.environments, row.environment)
-```
-
-The `active_directory_domains` map configures the AD secrets engine and the AD LDAP and Kerberos auth methods. Its keys are stable short domain names: the example `corp` key produces Terraform resource instances keyed by `["corp"]` and Vault paths such as `ad-corp`, `ldap-ad-corp`, and `kerberos-ad-corp`. Add another keyed object to configure another domain. Domain-specific write-only values are read from `admin-kv` at `engine-ad/<domain>`, `auth-ldap-ad/<domain>`, and `auth-kerberos-ad/<domain>`.
-
-The `kubernetes_clusters` map configures both the Kubernetes JWT auth methods and Kubernetes secrets engines. Its keys are stable short cluster names: the example `lab` key produces Terraform resource instances keyed by `["lab"]` and Vault paths such as `jwt-kubernetes-lab` and `kubernetes-lab`. Add another keyed object to configure another cluster, and use the same key in the `cluster` columns of the Kubernetes CSV inputs. Cluster-specific write-only values are read from `admin-kv` at `engine-kubernetes/<cluster>`.
-
-The `racf_domains` map configures both the RACF LDAP auth methods and RACF LDAP secrets engines. Its keys are stable short domain names: the example `mainframe` key produces Terraform resource instances keyed by `["mainframe"]` and Vault paths such as `ldap-racf-mainframe` and `racf-mainframe`. Use the same key in the `domain` columns of the RACF CSV inputs. Domain-specific write-only values are read from `admin-kv` at `auth-ldap-racf/<domain>` and `engine-racf/<domain>`.
-
-CSV files keep one environment value per row. When using path-based VCS triggers, include the applicable file under `tfvars-environment` and the component's CSV file in addition to its Terraform working directory.
-
-HCP Terraform workspaces use the name `<directory>-<environment>`, such as `auth-jwt-github-dev` or `engine-identity-prod`. The Identity workspace reads auth outputs from workspaces with its own environment suffix. Administrative workspace identities are generated from `input-files/admin-workspaces.csv`; the Identity workspace retains a dedicated JWT role so it can authenticate before creating the remaining admin entities and aliases.
-
-The identity workspace currently uses the `tfe_outputs` data source. Its TFE provider needs API credentials with permission to read outputs from the auth workspaces in that environment; a sensitive `TFE_TOKEN` environment variable is one way to supply them. The factory's selective state-sharing setting applies to `terraform_remote_state`, not `tfe_outputs`. Switching to `terraform_remote_state` would use the HCP Terraform run credential and the selective state-sharing setting, while granting the consumer access to the full source state.
-
-Bootstrap each Vault deployment in this order:
-
-1. Create the bootstrap admin-jwt-terraform auth method manually.
-2. Run `auth-jwt-terraform-<environment>` with the `admin-auth-jwt-terraform` role on the bootstrap `admin-jwt-terraform` auth method so it creates the regular JWT backend, `admin-default-role`, and the explicit `admin-engine-identity` role and policy.
-3. Run `engine-identity-<environment>` with `admin-engine-identity` so it creates the admin policies, entities, and aliases from `admin-workspaces.csv`. Aliases from auth workspaces that have not run yet are skipped on this first run.
-4. Run `engine-kv-<environment>` so it creates the `admin-kv` engine for configuration secrets
-5. Populate the `admin-kv` with the configuration secrets.
-6. Run the remaining `auth-*` and `engine-*` workspaces with `admin-default-role`; their workspace claim resolves to the environment-specific admin entity and policy. After each auth workspace that publishes aliases applies successfully, its run trigger queues `engine-identity-<environment>` to add those aliases. Apply the queued identity run to complete their onboarding.
+Store component configuration secrets in `admin-kv`. Each component README lists its path and keys under Environment Configuration. Terraform reads those values through ephemeral resources and passes them to write-only arguments. See the [KV secrets engine](engine-kv/README.md).
 
 ## Independent project
 

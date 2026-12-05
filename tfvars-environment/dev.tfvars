@@ -1,10 +1,10 @@
 # Common settings
 environments                             = ["dev", "dev2", "qa"]
 token_ttl                                = 14400
-vault_addr                               = "https://vault-dev.lucierlabs.com"
+vault_addr                               = "https://vault-dev.example.com"
 hcp_terraform_workspace_environment      = "dev"
-engine_identity_terraform_full_workspace = "organization:lucierlabs:project:hashicorp-vault-onboarding:workspace:engine-identity-dev"
-jwt_issuer                               = "https://wif-dev.lucierlabs.com/oidc"
+engine_identity_terraform_full_workspace = "organization:exampleorg:project:hashicorp-vault-onboarding:workspace:engine-identity-dev"
+jwt_issuer                               = "https://wif-dev.example.com/oidc"
 
 # Shared platform endpoints
 azure_tenant_id = "TODO"

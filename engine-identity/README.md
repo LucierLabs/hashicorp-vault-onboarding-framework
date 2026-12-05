@@ -1,0 +1,27 @@
+# Vault Identity
+
+## Mode
+
+Vault Identity at `identity` creates workload and admin entities, aliases, and policies. It issues JWTs through `app-default-role` and the external `aws-default-role`, `azure-default-role`, and `terraform-default-role` roles.
+
+## Inputs
+
+Reads `aliases` from [same-deployment auth workspaces](data.tf) using `tfe_outputs`. [auth-jwt-terraform](../auth-jwt-terraform/README.md) supplies the required workload and admin alias outputs using its application CSV and [`admin-workspaces.csv`](../input-files/admin-workspaces.csv). Missing `aliases` values from the other sources are treated as empty.
+
+## Environment Configuration
+
+Use the [tfvars file for the deployment](../tfvars-environment).
+
+| Setting | Purpose | Required or default |
+| --- | --- | --- |
+| `hcp_terraform_workspace_environment` | Deployment suffix used to find the source workspaces, such as `dev`. | Required |
+| `jwt_issuer` | Issuer URL assigned to Vault Identity JWTs. | Required |
+| `active_directory_domains` | AD domain keys used to build auth and secrets engine policy paths. | Required |
+| `kubernetes_clusters` | Cluster keys used to build auth and secrets engine policy paths. | Required |
+| `racf_domains` | RACF domain keys used to build auth and secrets engine policy paths. | Required |
+
+## Dependencies and Outputs
+
+- Apply [auth-jwt-terraform](../auth-jwt-terraform/README.md) first. The `admin-engine-identity` role authorizes the initial Identity run.
+- Give the TFE provider permission to read the source workspace outputs, for example through a sensitive `TFE_TOKEN` workspace environment variable. Set the organization in [`data.tf`](data.tf) for your HCP Terraform organization.
+- Apply queued runs after auth workspaces publish aliases. Identity attaches the policy tier to those aliases and maps the admin workspace aliases to their configured policies.

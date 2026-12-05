@@ -3,8 +3,8 @@ environments                             = ["prod", "prod2", "dr"]
 token_ttl                                = 14400
 vault_addr                               = "TODO"
 hcp_terraform_workspace_environment      = "prod"
-engine_identity_terraform_full_workspace = "organization:lucierlabs:project:hashicorp-vault-onboarding:workspace:engine-identity-prod"
-jwt_issuer                               = "https://wif-prod.lucierlabs.com/oidc"
+engine_identity_terraform_full_workspace = "organization:exampleorg:project:hashicorp-vault-onboarding:workspace:engine-identity-prod"
+jwt_issuer                               = "https://wif-prod.example.com/oidc"
 
 # Shared platform endpoints
 azure_tenant_id = "TODO"

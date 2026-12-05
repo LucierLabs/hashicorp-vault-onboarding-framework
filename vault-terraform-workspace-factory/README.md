@@ -10,24 +10,35 @@ For every unique CSV environment, the factory also creates:
 - `auth-jwt-terraform-<environment>`
 - `engine-identity-<environment>`
 
-All workspaces receive Vault provider workload identity environment variables.
-`auth-jwt-terraform-*` uses the bootstrap `admin-jwt-terraform` auth path and
-`admin-auth-jwt-terraform` role. Identity workspaces authenticate with
-`admin-engine-identity`; the remaining workspaces use `admin-default-role`.
-Every workspace receives a single `TF_CLI_ARGS`
-environment variable that selects its checked-in environment tfvars file for
-all Terraform CLI commands.
+Managed workspaces use the name `<directory>-<environment>` and the component
+directory as their Terraform working directory. The factory sets
+`TF_CLI_ARGS=-var-file=../tfvars-environment/<environment>.tfvars`.
+
+The factory sets `TFC_VAULT_PROVIDER_AUTH=true`, `TFC_VAULT_ADDR` from
+`vault_addrs`, and `TFC_VAULT_WORKLOAD_IDENTITY_AUDIENCE=vault.workload.identity`.
+The auth path and run role depend on the workspace.
+
+| Workspace | `TFC_VAULT_AUTH_PATH` | `TFC_VAULT_RUN_ROLE` |
+| --- | --- | --- |
+| `auth-jwt-terraform-*` | `admin-jwt-terraform` | `admin-auth-jwt-terraform` |
+| `engine-identity-*` | `jwt-terraform` | `admin-engine-identity` |
+| Other managed workspaces | `jwt-terraform` | `admin-default-role` |
+
+VCS triggers watch the component directory, its deployment tfvars file, and the
+component CSV if present. The Terraform JWT and Identity workspaces also watch
+`input-files/admin-workspaces.csv`.
 
 Auth workspaces whose outputs feed `engine-identity` share state with only their
-matching environment's identity workspace and trigger an identity run after a
-successful apply. The human auth workspaces, `auth-admin-ldap` and
-`auth-oidc-okta`, do not have identity run triggers.
+matching environment's Identity workspace and trigger an Identity run after a
+successful apply. The source workspaces are listed in
+[`identity_auth_components`](locals.tf). Selective state sharing applies to
+`terraform_remote_state`, and `tfe_outputs` reads use TFE provider authorization.
 
 ## Before the first apply
 
 1. Confirm `organization_name`, `project_name`, the VCS settings, and all values
    in `vault_addrs` in `locals.tf`.
-2. Ensure the named HCP Terraform project and `lucierlabs` HCP Terraform GitHub
+2. Ensure the named HCP Terraform project and `exampleorg` HCP Terraform GitHub
    App installation already exist.
 3. Define `TFE_TOKEN` in the factory workspace environment. The token must be
    allowed to read the project and GitHub App installation and manage workspaces
@@ -35,18 +46,8 @@ successful apply. The human auth workspaces, `auth-admin-ldap` and
 4. Create the bootstrap `admin-jwt-terraform` JWT auth method, policy, and role
    in each Vault deployment as described in the root README before running
    `auth-jwt-terraform-*`.
-5. Ensure the TFE provider in each `engine-identity-*` workspace has API
-   credentials that can read outputs from its auth source workspaces. A sensitive
-   `TFE_TOKEN` environment variable is one option; the factory does not store
-   this token. Selective state sharing supports `terraform_remote_state`, while
-   the current `tfe_outputs` data sources use TFE provider authorization.
+5. Configure API access to auth workspace outputs in each Identity workspace.
+   See [Vault Identity](../engine-identity/README.md#dependencies-and-outputs).
 
-New workspaces have automatic apply disabled and `queue_all_runs = false`, so
-they do not all start before the Vault authentication bootstrap is ready. Run
-each environment in this order:
-
-1. `auth-jwt-terraform-<environment>`
-2. `engine-identity-<environment>`
-3. `engine-kv-<environment>`, then populate `admin-kv` with configuration secrets
-4. The remaining environment workspaces; apply queued identity runs after auth
-   workspaces publish aliases
+New workspaces have automatic apply disabled and `queue_all_runs = false`.
+Follow the [bootstrap order](../README.md#bootstrap-order) for each deployment.

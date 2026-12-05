@@ -1,10 +1,10 @@
 locals {
-  organization_name = "lucierlabs"
+  organization_name = "exampleorg"
   project_name      = "hashicorp-vault-onboarding"
 
-  vcs_repository                = "lucierlabs/hashicorp-vault-onboarding-framework"
+  vcs_repository                = "exampleorg/hashicorp-vault-onboarding-framework"
   vcs_branch                    = "main"
-  github_app_installation_name  = "lucierlabs"
+  github_app_installation_name  = "exampleorg"
   admin_workspaces_csv_path     = "${path.module}/../input-files/admin-workspaces.csv"
   vault_wif_auth_path           = "jwt-terraform"
   bootstrap_vault_wif_auth_path = "admin-jwt-terraform"
@@ -33,9 +33,9 @@ locals {
   # These addresses are intentionally explicit because each CSV environment
   # represents a separate Vault deployment. Confirm test and prod before apply.
   vault_addrs = {
-    dev  = "https://vault-dev.lucierlabs.com"
-    test = "https://vault-test.lucierlabs.com"
-    prod = "https://vault-prod.lucierlabs.com"
+    dev  = "https://vault-dev.example.com"
+    test = "https://vault-test.example.com"
+    prod = "https://vault-prod.example.com"
   }
 
   admin_workspaces = csvdecode(file(local.admin_workspaces_csv_path))
