@@ -2,7 +2,7 @@
 
 ## Mode
 
-Vault Identity at `identity` creates workload and admin entities, aliases, and policies. It issues JWTs through `app-default-role` and the external `aws-default-role`, `azure-default-role`, and `terraform-default-role` roles.
+Vault Identity at `identity` creates workload and admin entities, aliases, and policies. Its Identity token roles issue JWTs with entity metadata using the `default` signing key. The `app-default-role`, `aws-default-role`, `azure-default-role`, and `terraform-default-role` roles each set a separate audience. See [HashiCorp's Identity token documentation](https://developer.hashicorp.com/vault/docs/secrets/identity/identity-token).
 
 ## Inputs
 

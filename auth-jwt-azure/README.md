@@ -2,7 +2,7 @@
 
 ## Mode
 
-Vault JWT auth at `auth/jwt-azure` uses the `app-default-role` role for Entra v2 tokens.
+The `app-default-role` role at `auth/jwt-azure` uses direct JWT login (`role_type = "jwt"`) for Microsoft Entra v2 tokens. Vault discovers signing keys from the tenant's OIDC discovery endpoint. See [HashiCorp's JWT auth documentation](https://developer.hashicorp.com/vault/docs/auth/jwt#jwt-authentication).
 
 **Trust principal.** An Entra application whose client ID (`azp`) and tenant ID (`tid`) match the configured claims. Vault checks the tenant issuer and configured audience and uses `azp` as the alias.
 

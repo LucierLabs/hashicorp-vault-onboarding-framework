@@ -2,9 +2,9 @@
 
 ## Mode
 
-Vault AWS auth at `auth/sts-aws` uses IAM mode and the `app-default-role` role.
+Vault AWS auth at `auth/sts-aws` uses IAM mode (`auth_type = "iam"`). Workloads sign an `sts:GetCallerIdentity` request to log in as `app-default-role`. The role binds preconfigured IAM role ARNs and uses the default `resolve_aws_unique_ids = true` to match AWS's unique role IDs. See [HashiCorp's AWS IAM auth documentation](https://developer.hashicorp.com/vault/docs/auth/aws).
 
-**Trust principal.** An AWS caller using a listed IAM role. The bound principal and alias are the canonical ARN `arn:aws:iam::<account-id>:role/<iam-role>`.
+**Trust principal.** An AWS caller using a listed IAM role. The configured `iam_alias = "canonical_arn"` uses the canonical IAM role ARN `arn:aws:iam::<account-id>:role/<iam-role>` as the identity alias. See [HashiCorp's AWS identity integration API](https://developer.hashicorp.com/vault/api-docs/auth/aws#configure-identity-integration).
 
 ## Inputs
 

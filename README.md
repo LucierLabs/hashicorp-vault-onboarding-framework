@@ -1,42 +1,44 @@
 # HashiCorp Vault Onboarding Framework
 
-An opinionated Terraform framework for standardized, self-service onboarding to HashiCorp Vault using identity-based ACL templates, governed secrets paths, and reusable policies.
+An opinionated Terraform framework for standardized, self-service onboarding to HashiCorp Vault using identity-based ACL templates, governed secret paths, and reusable policies.
 
-The framework aligns authentication methods and secrets engines by assigned a application, sub-application, environment, and permissions metadata tag to every authentication entity and every secrets engine role/path.  If the tags of the authentication method entity match the tags of the secrets engine role then access with the specified permissions is granted.
+The framework records the application, sub-application, environment, and permissions as metadata on Vault workload identities. Secrets engine role names use the same application, sub-application, and environment values. Vault ACL templates grant access to matching paths at the configured permission level.
 
-For example, if you want a GitHub Action to read an Azure secret for deploying application Foo in dev:
-'''shell
-auth-jwt-github.csv:
-foo,deploy,dev,read,<repo org>,<repo name>,<repo env>
+To let a GitHub Actions workflow read Azure credentials when deploying `foo` in `dev`, use the following CSV rows. In this example, `dev1` is the GitHub Actions environment.
 
-engine-azure.csv
-foo,deploy,dev,<appreg name>,<appreg clientid>,<appreg objectid>
-'''
+[`auth-jwt-github.csv`](input-files/auth-jwt-github.csv)
 
+```csv
+application,sub-application,environment,permissions,owner,repository,repo-environment
+foo,deploy,dev,read,exampleorg,foo,dev1
+```
+
+[`engine-azure.csv`](input-files/engine-azure.csv)
+
+```csv
+application,sub-application,environment,application-registration-name,application-client-id,application-object-id,ttl
+foo,deploy,dev,foo_deploy_dev,a1b2c3d4-e5f6-7890-abcd-ef1234567890,22222222-bbbb-3333-cccc-444444444444,3600
+```
 
 ## HashiCorp Vault Best Practices
 
+The framework follows HashiCorp's [general guidance on namespace and mount path design](https://developer.hashicorp.com/vault/docs/enterprise/namespaces/namespace-structure#general-guidance). The excerpts below include added emphasis.
 
-This framework implements all of the HashiCorp Vault Best Practices guidance at [Best practices for namespaces and mount paths # General Guidance](https://developer.hashicorp.com/vault/docs/enterprise/namespaces/namespace-structure#general-guidance).
-
-__empahsis added__
-
-* ___Use namepsaces sparingly:___  "The primary purpose of namespaces is to __delineate administrative boundaries.__ [...]  When possible, HashiCorp recommends providing the self-service capability by __implementing an onboarding layer__ rather than directly through Vault.  The onboarding layer can enforce a standard __naming convention, secrets path structure, and templated policies.__"
-* ___Leverage Vault identities:___  "It's also critical to understand identity in order to make use of __Vault ACL templates, which can ease policy management.__  [...]  This allows you to avoid having hard-coded policies for use cases that follow a certain pattern broadly"
-* ___Understand Vault's mount points:___  "[...]An organization level resources such as Kubernetes auth method and the Active Directory (AD) secrets engine that are __shared and managed at the company level__; therefore, mounted at the company-level namespace."
-* ___Graunlarity of paths:___  "When thinking about Vault's logical structure, you want to find the right balance of granularity between the various mounts needed and the roles defined within the mounts."
-* ___Standardized onboarding process:___ "One of the pillars behind the Tao of HashiCorp is automation through codification.  [...]  Terraform can also be used to codify Vault configuration tasks such as creation of namespaces, policies, and mounts.  This allows Vault operators to incres their productivity, move quicker, promote repeatable processes, and reduce human error."
-
+- **Use namespaces sparingly.** "The primary purpose of namespaces is to **delineate administrative boundaries.** [...] When possible, HashiCorp recommends providing the self-service capability by **implementing an onboarding layer** rather than directly through Vault. The onboarding layer can enforce a standard **naming convention, secrets path structure, and templated policies.**"
+- **Leverage Vault identities.** "It's also critical to understand identity in order to make use of **Vault ACL templates, which can ease policy management.** [...] This allows you to avoid having hard-coded policies for use cases that follow a certain pattern broadly."
+- **Understand Vault's mount points.** Shared resources such as Kubernetes auth and the Active Directory (AD) secrets engine can be managed centrally and mounted in a company-level namespace.
+- **Granularity of paths.** "When thinking about Vault's logical structure, you want to find the right balance of granularity between the various mounts needed and the roles defined within the mounts."
+- **Standardized onboarding process.** "One of the pillars behind the Tao of Hashicorp is automation through codification. [...] Terraform can also be used to codify Vault configuration tasks such as creation of namespaces, policies, and mounts. This allows Vault operators to increase their productivity, move quicker, promote repeatable processes, and reduce human error."
 
 ## Assumptions and Limitations
 
-This iteration of the framework uses VCS-backed workspaces in HCP Terraform for simplicity of demonstration.  However, any CI/CD pipeline could be used to implement the terraform code in this framework.
+The example uses VCS-backed HCP Terraform workspaces. Other CI/CD pipelines can run the Terraform configurations with Vault authentication and access to the required HCP Terraform workspace outputs.
 
-The human authentication for applications teams is done via Okta OIDC based on group membership.  Human admin authentication is done via LDAP at auth/admin-ldap and Okta OIDC.
+Application teams sign in through Okta OIDC using group membership. Human administrators sign in through LDAP at `auth/admin-ldap` or through Okta OIDC.
 
 ## Bootstrap Credential
 
-The only required bootstrap authentication method is a manually created JWT auth method at `auth/admin-jwt-terraform`. It has a single role, `admin-auth-jwt-terraform`, bound to the `terraform_full_workspace` claim of the `auth-jwt-terraform-<environment>` HCP Terraform workspace. Create it separately in each Vault deployment, replacing the organization, project, and environment placeholders with the values for that deployment:
+Manually configure JWT auth at `auth/admin-jwt-terraform` in each Vault deployment. Its only role, `admin-auth-jwt-terraform`, binds the `terraform_full_workspace` claim to the deployment's `auth-jwt-terraform-<environment>` HCP Terraform workspace. Replace the organization, project, and environment placeholders before running the commands.
 
 ```shell
 vault auth enable -path=admin-jwt-terraform jwt
@@ -86,11 +88,11 @@ vault write auth/admin-jwt-terraform/role/admin-auth-jwt-terraform \
 
 ## Environment Configuration
 
-Use the tfvars file for the Vault deployment ([dev](tfvars-environment/dev.tfvars), [test](tfvars-environment/test.tfvars), or [prod](tfvars-environment/prod.tfvars)). The file's `environments` set selects which application environments the deployment accepts from CSVs. For example, the `dev` deployment accepts `dev`, `dev2`, and `qa`. Each component README lists its CSV inputs, required settings, and defaults. See the [workspace factory](vault-terraform-workspace-factory/README.md) for workspace naming, tfvars selection, and run triggers.
+Use the tfvars file for the Vault deployment ([dev](tfvars-environment/dev.tfvars), [test](tfvars-environment/test.tfvars), or [prod](tfvars-environment/prod.tfvars)). The `environments` set determines which application environments the deployment accepts from CSVs. For example, the `dev` deployment accepts `dev`, `dev2`, and `qa`. Each component README lists its inputs, required settings, and defaults. See the [workspace factory](vault-terraform-workspace-factory/README.md) for workspace naming, tfvars selection, and run triggers.
 
 ## Workload Authentication and Secrets Inputs
 
-Workload CSVs start with `application`, `sub-application`, and `environment`. Authentication Method CSVs then include `permissions` (`read`, `write`, or `readwrite`). The table lists any additional headers in CSV order.
+Workload CSVs start with `application`, `sub-application`, and `environment`. Authentication CSVs then include `permissions` (`read`, `write`, or `readwrite`). The table lists the additional headers in CSV order.
 
 | Auth/engine | Mount | Type | Additional CSV headers |
 | --- | --- | --- | --- |
@@ -125,7 +127,7 @@ The RACF LDAP row uses the [CSV header defined in Terraform](auth-ldap-racf/loca
 
 Store component configuration secrets in `admin-kv`. Each component README lists its path and keys under Environment Configuration. Terraform reads those values through ephemeral resources and passes them to write-only arguments. See the [KV secrets engine](engine-kv/README.md).
 
-## Independent project
+## Independent Project
 
 This is an independent project and is not affiliated with, sponsored by, or endorsed by HashiCorp, Inc.
 

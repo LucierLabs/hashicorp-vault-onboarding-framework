@@ -2,7 +2,7 @@
 
 ## Mode
 
-Vault certificate auth at `auth/tls-certificates` uses the `app-default-role` role.
+Vault certificate auth at `auth/tls-certificates` uses CA-based client certificate authentication. The `app-default-role` role trusts the configured PEM CA and restricts client certificate common names to the CSV subjects. See [HashiCorp's TLS certificate auth documentation](https://developer.hashicorp.com/vault/docs/auth/cert).
 
 **Trust principal.** A client certificate trusted by the configured PEM CA whose common name matches a CSV `subject`. The exported alias is the subject value.
 

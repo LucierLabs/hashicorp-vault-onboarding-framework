@@ -2,7 +2,7 @@
 
 ## Mode
 
-Vault Kerberos auth at `auth/kerberos-ad-<domain>` uses a service keytab and LDAP lookups.
+Vault Kerberos auth at `auth/kerberos-ad-<domain>` validates AD service tickets with a keytab for each domain. Vault looks up users and groups over LDAP and enables Kerberos group aliases. See [HashiCorp's Kerberos auth documentation](https://developer.hashicorp.com/vault/docs/auth/kerberos).
 
 **Trust principal.** An AD account with a Kerberos service ticket for the configured Vault service account. The exported alias is the CSV `account`.
 

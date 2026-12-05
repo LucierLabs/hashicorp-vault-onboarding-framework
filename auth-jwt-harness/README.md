@@ -2,7 +2,7 @@
 
 ## Mode
 
-Vault JWT auth at `auth/jwt-harness` uses the `app-default-role` role.
+The `app-default-role` role at `auth/jwt-harness` uses direct JWT login (`role_type = "jwt"`). Vault discovers signing keys from the configured Harness OIDC discovery endpoint. See [HashiCorp's JWT auth documentation](https://developer.hashicorp.com/vault/docs/auth/jwt#jwt-authentication).
 
 **Trust principal.** A Harness workload with matching `project_id` and `connector_id` claims from the configured issuer and audience. The connector ID is the alias.
 

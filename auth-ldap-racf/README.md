@@ -2,7 +2,7 @@
 
 ## Mode
 
-Vault LDAP auth at `auth/ldap-racf-<domain>` uses one mount per RACF domain.
+Vault LDAP auth at `auth/ldap-racf-<domain>` uses username and password login. A separate LDAP bind account uses the configured RACF user and group attributes and filters for directory lookups. See [HashiCorp's LDAP auth documentation](https://developer.hashicorp.com/vault/docs/auth/ldap).
 
 **Trust principal.** A RACF account authenticated through the configured LDAP user lookup. The login name is the alias.
 

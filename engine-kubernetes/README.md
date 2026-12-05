@@ -2,7 +2,7 @@
 
 ## Mode
 
-Vault's Kubernetes secrets engine at `kubernetes-<cluster>` issues tokens for existing service accounts.
+Vault's Kubernetes secrets engine at `kubernetes-<cluster>` issues short-lived tokens for pre-existing service accounts. Each Vault role fixes the namespace and selects the account through `service_account_name`. See [HashiCorp's Kubernetes secrets engine documentation](https://developer.hashicorp.com/vault/docs/secrets/kubernetes).
 
 ## Inputs
 

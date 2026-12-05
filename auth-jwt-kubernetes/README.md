@@ -2,7 +2,7 @@
 
 ## Mode
 
-Vault JWT auth at `auth/jwt-kubernetes-<cluster>` uses an `app-default-role` role for each cluster.
+Each cluster has a JWT mount at `auth/jwt-kubernetes-<cluster>`. Its `app-default-role` role uses direct JWT login (`role_type = "jwt"`), and Vault verifies Kubernetes service account tokens using the cluster's issuer discovery endpoint. See [HashiCorp's Kubernetes service account issuer discovery documentation](https://developer.hashicorp.com/vault/docs/auth/jwt/oidc-providers/kubernetes#use-service-account-issuer-discovery).
 
 **Trust principal.** A Kubernetes service account token from the configured issuer and audience, with an allowed `/kubernetes.io/namespace` claim. The namespace is the alias.
 

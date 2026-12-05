@@ -2,9 +2,9 @@
 
 ## Mode
 
-Vault AppRole auth at `auth/approle-vault` creates one role per selected CSV row.
+Vault AppRole auth at `auth/approle-vault` creates one role per selected CSV row. Login uses a RoleID and SecretID, with separate lifetimes for the SecretID and Vault login token. See [HashiCorp's AppRole auth documentation](https://developer.hashicorp.com/vault/docs/auth/approle).
 
-**Trust principal.** A workload with a valid RoleID and SecretID for its AppRole. The role name, RoleID, and alias use `<application>-<sub-application>-<environment>-<permissions>`.
+**Trust principal.** A workload assigned an AppRole. The role name, RoleID, and alias use `<application>-<sub-application>-<environment>-<permissions>`.
 
 ## Inputs
 

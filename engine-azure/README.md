@@ -2,7 +2,7 @@
 
 ## Mode
 
-Vault's Azure secrets engine at `azure` issues leased credentials for existing Entra application registrations.
+Vault's Azure secrets engine at `azure` issues leased client secrets for existing Entra service principals. Each Vault role selects the existing application by `application_object_id`. See [HashiCorp's Azure application object ID documentation](https://developer.hashicorp.com/vault/docs/secrets/azure#application-object-ids).
 
 ## Inputs
 

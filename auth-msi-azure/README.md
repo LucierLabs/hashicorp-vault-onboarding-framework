@@ -2,7 +2,7 @@
 
 ## Mode
 
-Vault Azure auth at `auth/msi-azure` uses the `app-default-role` role for managed identities.
+Vault Azure auth at `auth/msi-azure` accepts managed identity access tokens for the configured resource URI. Vault uses its configured Azure client ID and secret for API lookups, and `app-default-role` binds the allowed service principal object IDs. See [HashiCorp's Azure managed identity auth documentation](https://developer.hashicorp.com/vault/docs/auth/azure#azure-managed-identities).
 
 **Trust principal.** An Azure managed identity whose service principal object ID is bound to the role. The exported alias is the object ID.
 

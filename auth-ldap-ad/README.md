@@ -2,7 +2,7 @@
 
 ## Mode
 
-Vault LDAP auth at `auth/ldap-ad-<domain>` uses one mount per AD domain.
+Vault LDAP auth at `auth/ldap-ad-<domain>` uses username and password login. A separate LDAP bind account searches AD by `sAMAccountName` and applies the configured group filter. See [HashiCorp's LDAP auth documentation](https://developer.hashicorp.com/vault/docs/auth/ldap).
 
 **Trust principal.** An AD account authenticated by LDAP using `sAMAccountName`. The LDAP group filter uses the configured AD group, and the login name is the alias.
 

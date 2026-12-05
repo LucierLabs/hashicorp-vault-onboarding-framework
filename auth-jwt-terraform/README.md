@@ -2,7 +2,7 @@
 
 ## Mode
 
-Vault JWT auth at `auth/jwt-terraform` has roles for application workspaces (`app-default-role`), admin workspaces (`admin-default-role`), and the Identity workspace (`admin-engine-identity`).
+Vault JWT auth at `auth/jwt-terraform` uses direct JWT login (`role_type = "jwt"`) for HCP Terraform workload identity tokens. It has roles for application workspaces (`app-default-role`), admin workspaces (`admin-default-role`), and the Identity workspace (`admin-engine-identity`). See [HashiCorp's Vault-backed dynamic credentials documentation](https://developer.hashicorp.com/terraform/cloud-docs/dynamic-provider-credentials/vault-configuration).
 
 **Trust principal.** An HCP Terraform workspace with issuer `https://app.terraform.io` and audience `vault.workload.identity`. The bound claim and alias are `terraform_full_workspace`, formatted as `organization:<organization>:project:<project>:workspace:<workspace>`.
 

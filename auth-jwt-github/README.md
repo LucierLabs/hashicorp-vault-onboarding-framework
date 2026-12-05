@@ -2,7 +2,7 @@
 
 ## Mode
 
-Vault JWT auth at `auth/jwt-github` uses the `app-default-role` role.
+The `app-default-role` role at `auth/jwt-github` uses direct JWT login (`role_type = "jwt"`) for GitHub Actions jobs. Vault uses OIDC discovery against GitHub's token issuer to verify the workflow JWT. See [HashiCorp's GitHub Actions JWT configuration guide](https://developer.hashicorp.com/validated-patterns/vault/retrieve-vault-secrets-from-github-actions#configure-a-jwt-auth-mount-for-the-github-actions-oidc-provider).
 
 **Trust principal.** A GitHub Actions job in the listed repository environment. The issuer is `https://token.actions.githubusercontent.com`, the audience is `https://github.com/<owner>`, and the subject and alias are `repo:<owner>/<repository>:environment:<repo-environment>`.
 

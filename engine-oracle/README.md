@@ -2,7 +2,7 @@
 
 ## Mode
 
-Vault's database engine at `oracle` uses `oracle-database-plugin` and static roles to rotate passwords for existing accounts.
+Vault's database engine at `oracle` uses `oracle-database-plugin` in static-role mode. Each role rotates the password of an existing Oracle account at the interval specified in the CSV. See [HashiCorp's Oracle database plugin documentation](https://developer.hashicorp.com/vault/docs/secrets/databases/oracle).
 
 ## Inputs
 

@@ -2,7 +2,7 @@
 
 ## Mode
 
-Vault's LDAP secrets engine at `racf-<domain>` uses the RACF schema and static roles to rotate existing account password phrases.
+Vault's LDAP secrets engine at `racf-<domain>` uses the RACF schema (`schema = "racf"`) with `credential_type = "phrase"`. Static roles rotate password phrases for existing RACF accounts at the interval specified in the CSV. See [HashiCorp's IBM RACF LDAP credential documentation](https://developer.hashicorp.com/vault/docs/secrets/ldap/ibm-racf).
 
 ## Inputs
 

@@ -2,7 +2,7 @@
 
 ## Mode
 
-Vault's LDAP secrets engine at `ad-<domain>` uses the AD schema and static roles to rotate existing account passwords.
+Vault's LDAP secrets engine at `ad-<domain>` uses the Active Directory schema (`schema = "ad"`). Static roles rotate passwords for existing AD accounts on the interval specified in the CSV. See [HashiCorp's LDAP static role documentation](https://developer.hashicorp.com/vault/docs/secrets/ldap#static-roles).
 
 ## Inputs
 

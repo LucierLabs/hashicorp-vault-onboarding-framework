@@ -2,7 +2,7 @@
 
 ## Mode
 
-Vault's database engine at `snowflake` uses `snowflake-database-plugin` and static roles to rotate RSA keys for existing accounts.
+Vault's database engine at `snowflake` uses `snowflake-database-plugin` and key-pair auth for its Snowflake management connection. Static roles use `rsa_private_key` to rotate 2048-bit RSA key pairs for existing users and update their public keys in Snowflake. See [HashiCorp's Snowflake database plugin documentation](https://developer.hashicorp.com/vault/docs/secrets/databases/snowflake).
 
 ## Inputs
 

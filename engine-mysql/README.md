@@ -2,7 +2,7 @@
 
 ## Mode
 
-Vault's database engine at `mysql` uses `mysql-database-plugin` and static roles to rotate passwords for existing accounts.
+Vault's database engine at `mysql` uses `mysql-database-plugin` in static-role mode. Each role rotates the password of an existing MySQL account at the interval specified in the CSV. See [HashiCorp's MySQL database plugin documentation](https://developer.hashicorp.com/vault/docs/secrets/databases/mysql-maria).
 
 ## Inputs
 

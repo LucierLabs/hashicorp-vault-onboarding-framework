@@ -2,7 +2,7 @@
 
 ## Mode
 
-Vault's AWS secrets engine at `aws` issues temporary STS credentials in `assumed_role` mode.
+Vault's AWS secrets engine at `aws` uses `credential_type = "assumed_role"`. Vault calls STS AssumeRole for the preconfigured IAM role ARN from each CSV row and returns temporary credentials, including a session token. See [HashiCorp's STS AssumeRole documentation](https://developer.hashicorp.com/vault/docs/secrets/aws#sts-assumerole).
 
 ## Inputs
 

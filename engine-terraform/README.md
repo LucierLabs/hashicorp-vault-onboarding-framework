@@ -2,7 +2,7 @@
 
 ## Mode
 
-Vault's Terraform Cloud secrets engine at `terraform` issues HCP Terraform team tokens.
+Vault's HCP Terraform secrets engine at `terraform` uses `credential_type = "team"`. It generates leased API tokens for existing HCP Terraform teams selected by organization and team ID. See [HashiCorp's HCP Terraform secrets engine documentation](https://developer.hashicorp.com/vault/docs/secrets/terraform).
 
 ## Inputs
 

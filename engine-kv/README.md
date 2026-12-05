@@ -2,7 +2,7 @@
 
 ## Mode
 
-Mounts KV v2 at `kv` for workload secrets and at `admin-kv` for component configuration secrets. Both mounts retain up to 10 versions and have Terraform destroy protection.
+Mounts KV v2 at `kv` for workload secrets and at `admin-kv` for component configuration secrets. Both mounts retain up to 10 versions per secret and have Terraform destroy protection. See [HashiCorp's KV v2 documentation](https://developer.hashicorp.com/vault/docs/secrets/kv/kv-v2).
 
 ## Inputs
 
