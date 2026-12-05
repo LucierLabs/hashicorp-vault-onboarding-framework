@@ -4,6 +4,15 @@ An opinionated Terraform framework for standardized, self-service onboarding to 
 
 The framework aligns authentication methods and secrets engines by assigned a application, sub-application, environment, and permissions metadata tag to every authentication entity and every secrets engine role/path.  If the tags of the authentication method entity match the tags of the secrets engine role then access with the specified permissions is granted.
 
+For example, if you want a GitHub Action to read an Azure secret for deploying application Foo in dev:
+'''shell
+auth-jwt-github.csv:
+foo,deploy,dev,read,<repo org>,<repo name>,<repo env>
+
+engine-azure.csv
+foo,deploy,dev,<appreg name>,<appreg clientid>,<appreg objectid>
+'''
+
 
 ## HashiCorp Vault Best Practices
 
@@ -87,28 +96,28 @@ Workload CSVs start with `application`, `sub-application`, and `environment`. Au
 | --- | --- | --- | --- |
 | auth | [`approle-vault`](auth-approle-vault/README.md) | `approle` | — |
 | auth | [`jwt-azure`](auth-jwt-azure/README.md) | `jwt` | `application-registration-name`<br>`application-registration-client-id`<br>`application-registration-organization-id` |
-| auth | [`jwt-github`](auth-jwt-github/README.md) | `jwt` | `owner`, `repository`, `repo-environment` |
-| auth | [`jwt-harness`](auth-jwt-harness/README.md) | `jwt` | `project-id`, `connector-id` |
-| auth | [`jwt-kubernetes-<cluster>`](auth-jwt-kubernetes/README.md) | `jwt` | `cluster`, `namespace` |
-| auth | [`jwt-terraform`](auth-jwt-terraform/README.md) | `jwt` | `organization`, `project`, `workspace` |
-| auth | [`kerberos-ad-<domain>`](auth-kerberos-ad/README.md) | `kerberos` | `domain`, `account` |
-| auth | [`ldap-ad-<domain>`](auth-ldap-ad/README.md) | `ldap` | `domain`, `account` |
-| auth | [`ldap-racf-<domain>`](auth-ldap-racf/README.md) | `ldap` | `domain`, `account` |
+| auth | [`jwt-github`](auth-jwt-github/README.md) | `jwt` | `owner`<br>`repository`<br>`repo-environment` |
+| auth | [`jwt-harness`](auth-jwt-harness/README.md) | `jwt` | `project-id`<br>`connector-id` |
+| auth | [`jwt-kubernetes-<cluster>`](auth-jwt-kubernetes/README.md) | `jwt` | `cluster`<br>`namespace` |
+| auth | [`jwt-terraform`](auth-jwt-terraform/README.md) | `jwt` | `organization`<br>`project`<br>`workspace` |
+| auth | [`kerberos-ad-<domain>`](auth-kerberos-ad/README.md) | `kerberos` | `domain`<br>`account` |
+| auth | [`ldap-ad-<domain>`](auth-ldap-ad/README.md) | `ldap` | `domain`<br>`account` |
+| auth | [`ldap-racf-<domain>`](auth-ldap-racf/README.md) | `ldap` | `domain`<br>`account` |
 | auth | [`msi-azure`](auth-msi-azure/README.md) | `azure` | `managed-identity-name`<br>`managed-identity-client-id`<br>`managed-identity-object-id` |
-| auth | [`sts-aws`](auth-sts-aws/README.md) | `aws` | `account-name`, `account-id`, `iam-role` |
-| auth | [`tls-certificates`](auth-tls-certificates/README.md) | `cert` | `subject`, `issuer` |
-| engine | [`ad-<domain>`](engine-ad/README.md) | `ldap` | `domain`, `account`, `ttl` |
-| engine | [`aws`](engine-aws/README.md) | `aws` | `account-name`, `account-id`, `iam-role`, `ttl` |
-| engine | [`azure`](engine-azure/README.md) | `azure` | `application-registration-name`<br>`application-client-id`, `application-object-id`, `ttl` |
+| auth | [`sts-aws`](auth-sts-aws/README.md) | `aws` | `account-name`<br>`account-id`<br>`iam-role` |
+| auth | [`tls-certificates`](auth-tls-certificates/README.md) | `cert` | `subject`<br>`issuer` |
+| engine | [`ad-<domain>`](engine-ad/README.md) | `ldap` | `domain`<br>`account`<br>`ttl` |
+| engine | [`aws`](engine-aws/README.md) | `aws` | `account-name`<br>`account-id`<br>`iam-role`<br>`ttl` |
+| engine | [`azure`](engine-azure/README.md) | `azure` | `application-registration-name`<br>`application-client-id`<br>`application-object-id`<br>`ttl` |
 | engine | [`identity`](engine-identity/README.md) | `identity` | — |
-| engine | [`kubernetes-<cluster>`](engine-kubernetes/README.md) | `kubernetes` | `cluster`, `namespace`, `service-account`, `ttl` |
+| engine | [`kubernetes-<cluster>`](engine-kubernetes/README.md) | `kubernetes` | `cluster`<br>`namespace`<br>`service-account`<br>`ttl` |
 | engine | [`kv`, `admin-kv`](engine-kv/README.md) | `kv` | — |
-| engine | [`mysql`](engine-mysql/README.md) | `database` | `connection`, `account`, `ttl` |
-| engine | [`oracle`](engine-oracle/README.md) | `database` | `connection`, `account`, `ttl` |
-| engine | [`postgres`](engine-postgres/README.md) | `database` | `connection`, `account`, `ttl` |
-| engine | [`racf-<domain>`](engine-racf/README.md) | `ldap` | `domain`, `account`, `ttl` |
-| engine | [`snowflake`](engine-snowflake/README.md) | `database` | `connection`, `account`, `ttl` |
-| engine | [`terraform`](engine-terraform/README.md) | `terraform` | `organization`, `team-name`, `team-id`, `ttl` |
+| engine | [`mysql`](engine-mysql/README.md) | `database` | `connection`<br>`account`<br>`ttl` |
+| engine | [`oracle`](engine-oracle/README.md) | `database` | `connection`<br>`account`<br>`ttl` |
+| engine | [`postgres`](engine-postgres/README.md) | `database` | `connection`<br>`account`<br>`ttl` |
+| engine | [`racf-<domain>`](engine-racf/README.md) | `ldap` | `domain`<br>`account`<br>`ttl` |
+| engine | [`snowflake`](engine-snowflake/README.md) | `database` | `connection`<br>`account`<br>`ttl` |
+| engine | [`terraform`](engine-terraform/README.md) | `terraform` | `organization`<br>`team-name`<br>`team-id`<br>`ttl` |
 
 The RACF LDAP row uses the [CSV header defined in Terraform](auth-ldap-racf/locals.tf). KV uses fixed mounts, and Identity reads auth workspace outputs.
 
