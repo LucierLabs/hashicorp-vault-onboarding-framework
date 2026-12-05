@@ -79,34 +79,36 @@ vault write auth/admin-jwt-terraform/role/admin-auth-jwt-terraform \
 
 Use the tfvars file for the Vault deployment ([dev](tfvars-environment/dev.tfvars), [test](tfvars-environment/test.tfvars), or [prod](tfvars-environment/prod.tfvars)). The file's `environments` set selects which application environments the deployment accepts from CSVs. For example, the `dev` deployment accepts `dev`, `dev2`, and `qa`. Each component README lists its CSV inputs, required settings, and defaults. See the [workspace factory](vault-terraform-workspace-factory/README.md) for workspace naming, tfvars selection, and run triggers.
 
-## Workload CSV Inputs
+## Workload Authentication and Secrets Inputs
 
-| auth/engine | name | type | application | subapplication | environment | permissions | input 1 | input 2 | input 3 | input 4 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| auth | [`approle-vault`](auth-approle-vault/README.md) | `approle` | `application` | `sub-application` | `environment` | `read`, `write`, `readwrite` |  |  |  |  |
-| auth | [`jwt-azure`](auth-jwt-azure/README.md) | `jwt` | `application` | `sub-application` | `environment` | `read`, `write`, `readwrite` | `application-registration-name` | `application-registration-client-id` | `application-registration-organization-id` |  |
-| auth | [`jwt-github`](auth-jwt-github/README.md) | `jwt` | `application` | `sub-application` | `environment` | `read`, `write`, `readwrite` | `owner` | `repository` | `repo-environment` |  |
-| auth | [`jwt-harness`](auth-jwt-harness/README.md) | `jwt` | `application` | `sub-application` | `environment` | `read`, `write`, `readwrite` | `project-id` | `connector-id` |  |  |
-| auth | [`jwt-kubernetes-<cluster>`](auth-jwt-kubernetes/README.md) | `jwt` | `application` | `sub-application` | `environment` | `read`, `write`, `readwrite` | `cluster` | `namespace` |  |  |
-| auth | [`jwt-terraform`](auth-jwt-terraform/README.md) | `jwt` | `application` | `sub-application` | `environment` | `read`, `write`, `readwrite` | `organization` | `project` | `workspace` |  |
-| auth | [`kerberos-ad-<domain>`](auth-kerberos-ad/README.md) | `kerberos` | `application` | `sub-application` | `environment` | `read`, `write`, `readwrite` | `domain` | `account` |  |  |
-| auth | [`ldap-ad-<domain>`](auth-ldap-ad/README.md) | `ldap` | `application` | `sub-application` | `environment` | `read`, `write`, `readwrite` | `domain` | `account` |  |  |
-| auth | [`ldap-racf-<domain>`](auth-ldap-racf/README.md) | `ldap` | `application` | `sub-application` | `environment` | `read`, `write`, `readwrite` | `domain` | `account` |  |  |
-| auth | [`msi-azure`](auth-msi-azure/README.md) | `azure` | `application` | `sub-application` | `environment` | `read`, `write`, `readwrite` | `managed-identity-name` | `managed-identity-client-id` | `managed-identity-object-id` |  |
-| auth | [`sts-aws`](auth-sts-aws/README.md) | `aws` | `application` | `sub-application` | `environment` | `read`, `write`, `readwrite` | `account-name` | `account-id` | `iam-role` |  |
-| auth | [`tls-certificates`](auth-tls-certificates/README.md) | `cert` | `application` | `sub-application` | `environment` | `read`, `write`, `readwrite` | `subject` | `issuer` |  |  |
-| engine | [`ad-<domain>`](engine-ad/README.md) | `ldap` | `application` | `sub-application` | `environment` |  | `domain` | `account` | `ttl` |  |
-| engine | [`aws`](engine-aws/README.md) | `aws` | `application` | `sub-application` | `environment` |  | `account-name` | `account-id` | `iam-role` | `ttl` |
-| engine | [`azure`](engine-azure/README.md) | `azure` | `application` | `sub-application` | `environment` |  | `application-registration-name` | `application-client-id` | `application-object-id` | `ttl` |
-| engine | [`identity`](engine-identity/README.md) | `identity` |  |  |  |  |  |  |  |  |
-| engine | [`kubernetes-<cluster>`](engine-kubernetes/README.md) | `kubernetes` | `application` | `sub-application` | `environment` |  | `cluster` | `namespace` | `service-account` | `ttl` |
-| engine | [`kv`, `admin-kv`](engine-kv/README.md) | `kv` |  |  |  |  |  |  |  |  |
-| engine | [`mysql`](engine-mysql/README.md) | `database` | `application` | `sub-application` | `environment` |  | `connection` | `account` | `ttl` |  |
-| engine | [`oracle`](engine-oracle/README.md) | `database` | `application` | `sub-application` | `environment` |  | `connection` | `account` | `ttl` |  |
-| engine | [`postgres`](engine-postgres/README.md) | `database` | `application` | `sub-application` | `environment` |  | `connection` | `account` | `ttl` |  |
-| engine | [`racf-<domain>`](engine-racf/README.md) | `ldap` | `application` | `sub-application` | `environment` |  | `domain` | `account` | `ttl` |  |
-| engine | [`snowflake`](engine-snowflake/README.md) | `database` | `application` | `sub-application` | `environment` |  | `connection` | `account` | `ttl` |  |
-| engine | [`terraform`](engine-terraform/README.md) | `terraform` | `application` | `sub-application` | `environment` |  | `organization` | `team-name` | `team-id` | `ttl` |
+Workload CSVs start with `application`, `sub-application`, and `environment`. Authentication Method CSVs then include `permissions` (`read`, `write`, or `readwrite`). The table lists any additional headers in CSV order.
+
+| Auth/engine | Mount | Type | Additional CSV headers |
+| --- | --- | --- | --- |
+| auth | [`approle-vault`](auth-approle-vault/README.md) | `approle` | — |
+| auth | [`jwt-azure`](auth-jwt-azure/README.md) | `jwt` | `application-registration-name`<br>`application-registration-client-id`<br>`application-registration-organization-id` |
+| auth | [`jwt-github`](auth-jwt-github/README.md) | `jwt` | `owner`, `repository`, `repo-environment` |
+| auth | [`jwt-harness`](auth-jwt-harness/README.md) | `jwt` | `project-id`, `connector-id` |
+| auth | [`jwt-kubernetes-<cluster>`](auth-jwt-kubernetes/README.md) | `jwt` | `cluster`, `namespace` |
+| auth | [`jwt-terraform`](auth-jwt-terraform/README.md) | `jwt` | `organization`, `project`, `workspace` |
+| auth | [`kerberos-ad-<domain>`](auth-kerberos-ad/README.md) | `kerberos` | `domain`, `account` |
+| auth | [`ldap-ad-<domain>`](auth-ldap-ad/README.md) | `ldap` | `domain`, `account` |
+| auth | [`ldap-racf-<domain>`](auth-ldap-racf/README.md) | `ldap` | `domain`, `account` |
+| auth | [`msi-azure`](auth-msi-azure/README.md) | `azure` | `managed-identity-name`<br>`managed-identity-client-id`<br>`managed-identity-object-id` |
+| auth | [`sts-aws`](auth-sts-aws/README.md) | `aws` | `account-name`, `account-id`, `iam-role` |
+| auth | [`tls-certificates`](auth-tls-certificates/README.md) | `cert` | `subject`, `issuer` |
+| engine | [`ad-<domain>`](engine-ad/README.md) | `ldap` | `domain`, `account`, `ttl` |
+| engine | [`aws`](engine-aws/README.md) | `aws` | `account-name`, `account-id`, `iam-role`, `ttl` |
+| engine | [`azure`](engine-azure/README.md) | `azure` | `application-registration-name`<br>`application-client-id`, `application-object-id`, `ttl` |
+| engine | [`identity`](engine-identity/README.md) | `identity` | — |
+| engine | [`kubernetes-<cluster>`](engine-kubernetes/README.md) | `kubernetes` | `cluster`, `namespace`, `service-account`, `ttl` |
+| engine | [`kv`, `admin-kv`](engine-kv/README.md) | `kv` | — |
+| engine | [`mysql`](engine-mysql/README.md) | `database` | `connection`, `account`, `ttl` |
+| engine | [`oracle`](engine-oracle/README.md) | `database` | `connection`, `account`, `ttl` |
+| engine | [`postgres`](engine-postgres/README.md) | `database` | `connection`, `account`, `ttl` |
+| engine | [`racf-<domain>`](engine-racf/README.md) | `ldap` | `domain`, `account`, `ttl` |
+| engine | [`snowflake`](engine-snowflake/README.md) | `database` | `connection`, `account`, `ttl` |
+| engine | [`terraform`](engine-terraform/README.md) | `terraform` | `organization`, `team-name`, `team-id`, `ttl` |
 
 The RACF LDAP row uses the [CSV header defined in Terraform](auth-ldap-racf/locals.tf). KV uses fixed mounts, and Identity reads auth workspace outputs.
 
