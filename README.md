@@ -2,9 +2,22 @@
 
 An opinionated Terraform framework for standardized, self-service onboarding to HashiCorp Vault using identity-based ACL templates, governed secrets paths, and reusable policies.
 
+This framework implements all of the HashiCorp Vault Best Practices guidance at https://developer.hashicorp.com/vault/docs/enterprise/namespaces/namespace-structure#general-guidance.
+
+## HashiCorp Vault Best Practices
+
+From: https://developer.hashicorp.com/vault/docs/enterprise/namespaces/namespace-structure#general-guidance emphasis added
+
+* ___Use namepsaces sparingly:___  "The primary purpose of namespaces is to __delineate administrative boundaries.__ [...]  When possible, HashiCorp recommends providing the self-service capability by __implementing an onboarding layer__ rather than directly through Vault.  The onboarding layer can enforce a standard __naming convention, secrets path structure, and templated policies.__"
+* ___Leverage Vault identities:___  "It's also critical to understand identity in order to make use of __Vault ACL templates, which can ease policy management.__  [...]  This allows you to avoid having hard-coded policies for use cases that follow a certain pattern broadly"
+* ___Understand Vault's mount points:___  "[...]An organization level resources such as Kubernetes auth method and the Active Directory (AD) secrets engine that are __shared and managed at the company level__; therefore, mounted at the company-level namespace."
+* ___Graunlarity of paths:___  "When thinking about Vault's logical structure, you want to find the right balance of granularity between the various mounts needed and the roles defined within the mounts."
+* ___Standardized onboarding process:___ "One of the pillars behind the Tao of HashiCorp is automation through codification.  [...]  Terraform can also be used to codify Vault configuration tasks such as creation of namespaces, policies, and mounts.  This allows Vault operators to incres their productivity, move quicker, promote repeatable processes, and reduce human error."
+
+
 ## Assumptions and Limitations
 
-This iteration of the framework uses VCS-backed workspaces in HCP Terraform for simplicity of demonstration.
+This iteration of the framework uses VCS-backed workspaces in HCP Terraform for simplicity of demonstration.  However, any CI/CD pipeline could be used to implement the terraform code in this framework.
 
 The human authentication for applications teams is done via Okta OIDC based on group membership.  Human admin authentication is done via LDAP at auth/admin-ldap and Okta OIDC.
 
@@ -110,7 +123,7 @@ HashiCorp and Vault are trademarks of HashiCorp, Inc. Their use here is solely t
 
 ## License
 
-The source code in this repository is licensed under the [Mozilla Public License 2.0](LICENSE). You may use it for any purpose, including commercially, subject to the license terms.
+The source code in this repository is licensed under the [GNU General Public License, version 3](LICENSE). You may use it for any purpose, including commercially, subject to the license terms.
 
 Copyright remains with the respective copyright holders. The license grants permissions to use the code; it does not transfer copyright ownership.
 
