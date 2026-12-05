@@ -2,11 +2,13 @@
 
 An opinionated Terraform framework for standardized, self-service onboarding to HashiCorp Vault using identity-based ACL templates, governed secrets paths, and reusable policies.
 
-This framework implements all of the HashiCorp Vault Best Practices guidance at https://developer.hashicorp.com/vault/docs/enterprise/namespaces/namespace-structure#general-guidance.
 
 ## HashiCorp Vault Best Practices
 
-From: https://developer.hashicorp.com/vault/docs/enterprise/namespaces/namespace-structure#general-guidance emphasis added
+
+This framework implements all of the HashiCorp Vault Best Practices guidance at [Best practices for namespaces and mount paths # General Guidance](https://developer.hashicorp.com/vault/docs/enterprise/namespaces/namespace-structure#general-guidance).
+
+__empahsis added__
 
 * ___Use namepsaces sparingly:___  "The primary purpose of namespaces is to __delineate administrative boundaries.__ [...]  When possible, HashiCorp recommends providing the self-service capability by __implementing an onboarding layer__ rather than directly through Vault.  The onboarding layer can enforce a standard __naming convention, secrets path structure, and templated policies.__"
 * ___Leverage Vault identities:___  "It's also critical to understand identity in order to make use of __Vault ACL templates, which can ease policy management.__  [...]  This allows you to avoid having hard-coded policies for use cases that follow a certain pattern broadly"
