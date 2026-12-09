@@ -1,6 +1,10 @@
 locals {
-  input_csv  = file("${path.module}/${var.auth_jwt_terraform_input_file}")
-  input_data = csvdecode(local.input_csv)
+  input_csv = file("${path.module}/${var.auth_jwt_terraform_input_file}")
+  input_data = [
+    for row in csvdecode(local.input_csv) : merge(row, {
+      organization = coalesce(row.organization, var.hcp_terraform_organization)
+    })
+  ]
 
   input_list = [
     for row in local.input_data : {
@@ -44,7 +48,7 @@ locals {
       env      = row.environment
       work     = row.workspace
       policy   = [row.policy]
-      work_sub = "organization:${row.organization}:project:${row.project}:workspace:${row.workspace}"
+      work_sub = "organization:${coalesce(row.organization, var.hcp_terraform_organization)}:project:${row.project}:workspace:${row.workspace}"
     } if contains(var.environments, row.environment)
   ]
 

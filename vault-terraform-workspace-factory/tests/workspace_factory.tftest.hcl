@@ -1,7 +1,23 @@
 mock_provider "tfe" {}
 
+variables {
+  hcp_terraform_organization = "test-organization"
+  hcp_terraform_project      = "hashicorp-vault-onboarding"
+}
+
 run "workspace_inventory" {
   command = plan
+
+  assert {
+    condition = (
+      data.tfe_project.this.organization == var.hcp_terraform_organization &&
+      alltrue([
+        for workspace in values(tfe_workspace.this) :
+        workspace.organization == var.hcp_terraform_organization
+      ])
+    )
+    error_message = "The project lookup and managed workspaces must use the configured HCP Terraform organization."
+  }
 
   assert {
     condition = length(local.workspaces) == (

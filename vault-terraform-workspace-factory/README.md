@@ -1,9 +1,11 @@
 # Vault Terraform workspace factory
 
 This root module creates the HCP Terraform workspaces for the Vault onboarding
-framework. It intentionally declares no Terraform input variables. Configuration
-is held in `locals.tf`, and workspace inventory is read from
-`../input-files/admin-workspaces.csv`.
+framework in the organization and project selected by `hcp_terraform_organization`
+and `hcp_terraform_project`. Workspace inventory is read from
+`../input-files/admin-workspaces.csv`. A blank CSV organization uses the
+configured organization. An explicit CSV organization must match the factory
+setting, and every row must specify the configured project.
 
 For every unique CSV environment, the factory also creates:
 
@@ -36,10 +38,15 @@ successful apply. The source workspaces are listed in
 
 ## Before the first apply
 
-1. Confirm `organization_name`, `project_name`, the VCS settings, and all values
-   in `vault_addrs` in `locals.tf`.
-2. Ensure the named HCP Terraform project and `exampleorg` HCP Terraform GitHub
-   App installation already exist.
+1. Set `hcp_terraform_organization` and `hcp_terraform_project` in each deployment
+   tfvars file. Use the same values across the files because one factory manages
+   all listed environments. For a CLI run, pass one of those files with
+   `-var-file=../tfvars-environment/dev.tfvars` from the factory directory. When
+   running the factory in HCP Terraform, set the matching Terraform variables
+   on the factory workspace.
+2. Confirm the VCS settings, including `github_app_installation_name`, and all
+   values in `vault_addrs` in `locals.tf`. Ensure the configured project and
+   GitHub App installation already exist.
 3. Define `TFE_TOKEN` in the factory workspace environment. The token must be
    allowed to read the project and GitHub App installation and manage workspaces
    and workspace variables.

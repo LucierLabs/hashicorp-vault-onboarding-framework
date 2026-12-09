@@ -2,7 +2,7 @@ resource "tfe_workspace" "this" {
   for_each = local.workspaces
 
   name              = each.value.name
-  organization      = local.organization_name
+  organization      = var.hcp_terraform_organization
   project_id        = data.tfe_project.this.id
   description       = "Manages ${each.value.component} for the ${each.value.environment} Vault environment."
   working_directory = each.value.component
@@ -54,18 +54,18 @@ resource "tfe_workspace_settings" "auth_state_sharing" {
 check "admin_workspaces_organization" {
   assert {
     condition = alltrue([
-      for row in local.admin_workspaces : row.organization == local.organization_name
+      for row in local.admin_workspaces : row.organization == "" || row.organization == var.hcp_terraform_organization
     ])
-    error_message = "Every admin-workspaces.csv row must use organization '${local.organization_name}'."
+    error_message = "Any organization specified in admin-workspaces.csv must match '${var.hcp_terraform_organization}'."
   }
 }
 
 check "admin_workspaces_project" {
   assert {
     condition = alltrue([
-      for row in local.admin_workspaces : row.project == local.project_name
+      for row in local.admin_workspaces : row.project == var.hcp_terraform_project
     ])
-    error_message = "Every admin-workspaces.csv row must use project '${local.project_name}'."
+    error_message = "Every admin-workspaces.csv row must use project '${var.hcp_terraform_project}'."
   }
 }
 

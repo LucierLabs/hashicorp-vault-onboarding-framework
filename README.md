@@ -38,7 +38,7 @@ Application teams sign in through Okta OIDC using group membership. Human admini
 
 ## Bootstrap Credential
 
-Manually configure JWT auth at `auth/admin-jwt-terraform` in each Vault deployment. Its only role, `admin-auth-jwt-terraform`, binds the `terraform_full_workspace` claim to the deployment's `auth-jwt-terraform-<environment>` HCP Terraform workspace. Replace the organization, project, and environment placeholders before running the commands.
+Manually configure JWT auth at `auth/admin-jwt-terraform` in each Vault deployment. Its only role, `admin-auth-jwt-terraform`, binds the `terraform_full_workspace` claim to the deployment's `auth-jwt-terraform-<environment>` HCP Terraform workspace. Replace the placeholders with `hcp_terraform_organization`, `hcp_terraform_project`, and `hcp_terraform_workspace_environment` from the deployment's tfvars file.
 
 ```shell
 vault auth enable -path=admin-jwt-terraform jwt
@@ -89,6 +89,8 @@ vault write auth/admin-jwt-terraform/role/admin-auth-jwt-terraform \
 ## Environment Configuration
 
 Use the tfvars file for the Vault deployment ([dev](tfvars-environment/dev.tfvars), [test](tfvars-environment/test.tfvars), or [prod](tfvars-environment/prod.tfvars)). The `environments` set determines which application environments the deployment accepts from CSVs. For example, the `dev` deployment accepts `dev`, `dev2`, and `qa`. Each component README lists its inputs, required settings, and defaults. See the [workspace factory](vault-terraform-workspace-factory/README.md) for workspace naming, tfvars selection, and run triggers.
+
+Set `hcp_terraform_organization` and `hcp_terraform_project` to the organization and project that host the framework workspaces. Use the same values in each deployment file managed by the same workspace factory.
 
 ## Workload Authentication and Secrets Inputs
 

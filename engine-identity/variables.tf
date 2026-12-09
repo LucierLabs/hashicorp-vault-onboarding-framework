@@ -1,3 +1,9 @@
+variable "hcp_terraform_organization" {
+  type        = string
+  description = "HCP Terraform organization containing the auth workspaces"
+  nullable    = false
+}
+
 variable "hcp_terraform_workspace_environment" {
   type        = string
   description = "Environment suffix used by HCP Terraform workspace names"

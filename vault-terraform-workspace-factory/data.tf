@@ -1,6 +1,6 @@
 data "tfe_project" "this" {
-  organization = local.organization_name
-  name         = local.project_name
+  organization = var.hcp_terraform_organization
+  name         = var.hcp_terraform_project
 }
 
 data "tfe_github_app_installation" "this" {

@@ -16,7 +16,7 @@ Each row in [`auth-jwt-terraform.csv`](../input-files/auth-jwt-terraform.csv) ma
 | `sub-application` | Sub-application name, or blank for the application itself. |
 | `environment` | Application environment selected by `environments`. |
 | `permissions` | Identity policy tier (`read`, `write`, or `readwrite`). |
-| `organization` | HCP Terraform organization name. |
+| `organization` | HCP Terraform organization name. A blank value uses `hcp_terraform_organization`. |
 | `project` | HCP Terraform project name. |
 | `workspace` | Exact HCP Terraform workspace name used in the claim. |
 
@@ -25,7 +25,7 @@ Each row in [`admin-workspaces.csv`](../input-files/admin-workspaces.csv) identi
 | Column | Purpose |
 | --- | --- |
 | `environment` | Workspace deployment suffix. Rows are filtered by `environments`. |
-| `organization` | HCP Terraform organization name. |
+| `organization` | Leave blank to use `hcp_terraform_organization`. For factory-managed workspaces, any explicit value must match that setting. |
 | `project` | HCP Terraform project name. |
 | `workspace` | Full workspace name, including its environment suffix. |
 | `policy` | Vault policy name assigned to the admin identity by `engine-identity`. |
@@ -40,7 +40,11 @@ Use the [tfvars file for the deployment](../tfvars-environment).
 | `environments` | Application environment values accepted from the CSV. | Required |
 | `token_ttl` | Vault login token lifetime, in seconds. | `14400` |
 | `auth_jwt_terraform_admin_input_file` | Path to the admin workspace CSV, relative to this directory. | `../input-files/admin-workspaces.csv` |
-| `engine_identity_terraform_full_workspace` | Full workspace claim allowed by the dedicated `admin-engine-identity` role. | Required |
+| `hcp_terraform_organization` | Organization used in the Identity workspace claim and in CSV rows with a blank organization. | Required |
+| `hcp_terraform_project` | Project used in the Identity workspace claim. | Required |
+| `hcp_terraform_workspace_environment` | Suffix of the `engine-identity-<environment>` workspace used in the claim. | Required |
+
+The `admin-engine-identity` role builds its workspace claim from these three settings. If you provide a custom tfvars file, replace the former `engine_identity_terraform_full_workspace` setting with these inputs.
 
 ## Dependencies and Outputs
 

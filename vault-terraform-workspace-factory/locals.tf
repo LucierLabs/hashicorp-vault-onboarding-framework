@@ -1,7 +1,4 @@
 locals {
-  organization_name = "exampleorg"
-  project_name      = "hashicorp-vault-onboarding"
-
   vcs_repository                = "exampleorg/hashicorp-vault-onboarding-framework"
   vcs_branch                    = "main"
   github_app_installation_name  = "exampleorg"

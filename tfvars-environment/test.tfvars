@@ -1,10 +1,11 @@
 # Common settings
-environments                             = ["test", "test2", "uat"]
-token_ttl                                = 14400
-vault_addr                               = "TODO"
-hcp_terraform_workspace_environment      = "test"
-engine_identity_terraform_full_workspace = "organization:exampleorg:project:hashicorp-vault-onboarding:workspace:engine-identity-test"
-jwt_issuer                               = "https://wif-test.example.com/oidc"
+environments                        = ["test", "test2", "uat"]
+token_ttl                           = 14400
+vault_addr                          = "TODO"
+hcp_terraform_organization          = "exampleorg"
+hcp_terraform_project               = "hashicorp-vault-onboarding"
+hcp_terraform_workspace_environment = "test"
+jwt_issuer                          = "https://wif-test.example.com/oidc"
 
 # Shared platform endpoints
 azure_tenant_id = "TODO"

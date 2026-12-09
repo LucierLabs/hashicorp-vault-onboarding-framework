@@ -46,7 +46,7 @@ resource "vault_jwt_auth_backend_role" "admin_engine_identity" {
 
   bound_audiences = ["vault.workload.identity"]
   bound_claims = {
-    terraform_full_workspace = var.engine_identity_terraform_full_workspace
+    terraform_full_workspace = "organization:${var.hcp_terraform_organization}:project:${var.hcp_terraform_project}:workspace:engine-identity-${var.hcp_terraform_workspace_environment}"
   }
 
   token_policies = [vault_policy.admin_engine_identity_policy.name]

@@ -1,59 +1,59 @@
 data "tfe_outputs" "auth_approle_vault" {
-  organization = "exampleorg"
+  organization = var.hcp_terraform_organization
   workspace    = "auth-approle-vault-${var.hcp_terraform_workspace_environment}"
 }
 
 data "tfe_outputs" "auth_jwt_azure" {
-  organization = "exampleorg"
+  organization = var.hcp_terraform_organization
   workspace    = "auth-jwt-azure-${var.hcp_terraform_workspace_environment}"
 }
 
 data "tfe_outputs" "auth_jwt_github" {
-  organization = "exampleorg"
+  organization = var.hcp_terraform_organization
   workspace    = "auth-jwt-github-${var.hcp_terraform_workspace_environment}"
 }
 
 data "tfe_outputs" "auth_jwt_harness" {
-  organization = "exampleorg"
+  organization = var.hcp_terraform_organization
   workspace    = "auth-jwt-harness-${var.hcp_terraform_workspace_environment}"
 }
 
 data "tfe_outputs" "auth_jwt_kubernetes" {
-  organization = "exampleorg"
+  organization = var.hcp_terraform_organization
   workspace    = "auth-jwt-kubernetes-${var.hcp_terraform_workspace_environment}"
 }
 
 data "tfe_outputs" "auth_jwt_terraform" {
-  organization = "exampleorg"
+  organization = var.hcp_terraform_organization
   workspace    = "auth-jwt-terraform-${var.hcp_terraform_workspace_environment}"
 }
 
 data "tfe_outputs" "auth_kerberos_ad" {
-  organization = "exampleorg"
+  organization = var.hcp_terraform_organization
   workspace    = "auth-kerberos-ad-${var.hcp_terraform_workspace_environment}"
 }
 
 data "tfe_outputs" "auth_ldap_ad" {
-  organization = "exampleorg"
+  organization = var.hcp_terraform_organization
   workspace    = "auth-ldap-ad-${var.hcp_terraform_workspace_environment}"
 }
 
 data "tfe_outputs" "auth_ldap_racf" {
-  organization = "exampleorg"
+  organization = var.hcp_terraform_organization
   workspace    = "auth-ldap-racf-${var.hcp_terraform_workspace_environment}"
 }
 
 data "tfe_outputs" "auth_msi_azure" {
-  organization = "exampleorg"
+  organization = var.hcp_terraform_organization
   workspace    = "auth-msi-azure-${var.hcp_terraform_workspace_environment}"
 }
 
 data "tfe_outputs" "auth_sts_aws" {
-  organization = "exampleorg"
+  organization = var.hcp_terraform_organization
   workspace    = "auth-sts-aws-${var.hcp_terraform_workspace_environment}"
 }
 
 data "tfe_outputs" "auth_tls_certificates" {
-  organization = "exampleorg"
+  organization = var.hcp_terraform_organization
   workspace    = "auth-tls-certificates-${var.hcp_terraform_workspace_environment}"
 }

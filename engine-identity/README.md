@@ -14,6 +14,7 @@ Use the [tfvars file for the deployment](../tfvars-environment).
 
 | Setting | Purpose | Required or default |
 | --- | --- | --- |
+| `hcp_terraform_organization` | HCP Terraform organization containing the source workspaces. | Required |
 | `hcp_terraform_workspace_environment` | Deployment suffix used to find the source workspaces, such as `dev`. | Required |
 | `jwt_issuer` | Issuer URL assigned to Vault Identity JWTs. | Required |
 | `active_directory_domains` | AD domain keys used to build auth and secrets engine policy paths. | Required |
@@ -23,5 +24,5 @@ Use the [tfvars file for the deployment](../tfvars-environment).
 ## Dependencies and Outputs
 
 - Apply [auth-jwt-terraform](../auth-jwt-terraform/README.md) first. The `admin-engine-identity` role authorizes the initial Identity run.
-- Give the TFE provider permission to read the source workspace outputs, for example through a sensitive `TFE_TOKEN` workspace environment variable. Set the organization in [`data.tf`](data.tf) for your HCP Terraform organization.
+- Give the TFE provider permission to read the source workspace outputs, for example through a sensitive `TFE_TOKEN` workspace environment variable.
 - Apply queued runs after auth workspaces publish aliases. Identity attaches the policy tier to those aliases and maps the admin workspace aliases to their configured policies.

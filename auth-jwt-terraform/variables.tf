@@ -22,7 +22,20 @@ variable "auth_jwt_terraform_admin_input_file" {
   default     = "../input-files/admin-workspaces.csv"
 }
 
-variable "engine_identity_terraform_full_workspace" {
+variable "hcp_terraform_organization" {
   type        = string
-  description = "Full workspace identifier for the engine-identity workspace"
+  description = "HCP Terraform organization for framework workspaces and CSV rows with a blank organization"
+  nullable    = false
+}
+
+variable "hcp_terraform_project" {
+  type        = string
+  description = "HCP Terraform project containing the engine-identity workspace"
+  nullable    = false
+}
+
+variable "hcp_terraform_workspace_environment" {
+  type        = string
+  description = "Environment suffix used by HCP Terraform workspace names"
+  nullable    = false
 }
