@@ -4,5 +4,5 @@ data "tfe_project" "this" {
 }
 
 data "tfe_github_app_installation" "this" {
-  name = local.github_app_installation_name
+  name = var.github_app_installation_name
 }

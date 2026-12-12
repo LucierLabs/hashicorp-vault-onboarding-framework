@@ -17,8 +17,9 @@ directory as their Terraform working directory. The factory sets
 `TF_CLI_ARGS=-var-file=../tfvars-environment/<environment>.tfvars`.
 
 The factory sets `TFC_VAULT_PROVIDER_AUTH=true`, `TFC_VAULT_ADDR` from
-`vault_addrs`, and `TFC_VAULT_WORKLOAD_IDENTITY_AUDIENCE=vault.workload.identity`.
-The auth path and run role depend on the workspace.
+`vault_addrs`, and `TFC_VAULT_WORKLOAD_IDENTITY_AUDIENCE` from
+`vault_wif_audience`. The checked-in settings assign the following auth paths
+and roles.
 
 | Workspace | `TFC_VAULT_AUTH_PATH` | `TFC_VAULT_RUN_ROLE` |
 | --- | --- | --- |
@@ -30,29 +31,32 @@ VCS triggers watch the component directory, its deployment tfvars file, and the
 component CSV if present. The Terraform JWT and Identity workspaces also watch
 `input-files/admin-workspaces.csv`.
 
-Auth workspaces whose outputs feed `engine-identity` share state with only their
-matching environment's Identity workspace and trigger an Identity run after a
-successful apply. The source workspaces are listed in
-[`identity_auth_components`](locals.tf). Selective state sharing applies to
-`terraform_remote_state`, and `tfe_outputs` reads use TFE provider authorization.
+Set `identity_auth_components` in
+[`workspace-factory.tfvars`](../workspace-tfvars/workspace-factory.tfvars) to
+the auth component directories that should share state with their matching
+Identity workspace and trigger an Identity run after a successful apply.
+Workspace inventory comes from `admin-workspaces.csv`. Identity's
+[`tfe_outputs` lookups](../engine-identity/data.tf) must reference workspaces
+that exist. Selective state sharing applies to `terraform_remote_state`, and
+`tfe_outputs` reads use TFE provider authorization.
 
 ## Before the first apply
 
-1. Set `hcp_terraform_organization` and `hcp_terraform_project` in each deployment
-   tfvars file. Use the same values across the files because one factory manages
-   all listed environments. For a CLI run, pass one of those files with
-   `-var-file=../tfvars-environment/dev.tfvars` from the factory directory. When
-   running the factory in HCP Terraform, set the matching Terraform variables
-   on the factory workspace.
-2. Confirm the VCS settings, including `github_app_installation_name`, and all
-   values in `vault_addrs` in `locals.tf`. Ensure the configured project and
-   GitHub App installation already exist.
+1. Set the organization, project, VCS, and Vault values in
+   [`workspace-factory.tfvars`](../workspace-tfvars/workspace-factory.tfvars).
+   Use the same organization and project in each deployment tfvars file.
+2. From the factory directory, pass
+   `-var-file=../workspace-tfvars/workspace-factory.tfvars` to `terraform plan`
+   and `terraform apply`. For HCP Terraform, set
+   `TF_CLI_ARGS=-var-file=../workspace-tfvars/workspace-factory.tfvars` on the
+   factory workspace.
 3. Define `TFE_TOKEN` in the factory workspace environment. The token must be
    allowed to read the project and GitHub App installation and manage workspaces
    and workspace variables.
 4. Create the bootstrap `admin-jwt-terraform` JWT auth method, policy, and role
    in each Vault deployment as described in the root README before running
-   `auth-jwt-terraform-*`.
+   `auth-jwt-terraform-*`. Match the configured Vault auth paths, roles, and
+   audience to the bootstrap credential and the Terraform JWT auth component.
 5. Configure API access to auth workspace outputs in each Identity workspace.
    See [Vault Identity](../engine-identity/README.md#dependencies-and-outputs).
 

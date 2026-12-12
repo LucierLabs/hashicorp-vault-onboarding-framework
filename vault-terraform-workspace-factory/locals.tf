@@ -1,42 +1,5 @@
 locals {
-  vcs_repository                = "exampleorg/hashicorp-vault-onboarding-framework"
-  vcs_branch                    = "main"
-  github_app_installation_name  = "exampleorg"
-  admin_workspaces_csv_path     = "${path.module}/../input-files/admin-workspaces.csv"
-  vault_wif_auth_path           = "jwt-terraform"
-  bootstrap_vault_wif_auth_path = "admin-jwt-terraform"
-  vault_wif_audience            = "vault.workload.identity"
-  default_vault_wif_role        = "admin-default-role"
-  identity_vault_wif_role       = "admin-engine-identity"
-  bootstrap_vault_wif_role      = "admin-auth-jwt-terraform"
-
-  # These auth workspaces publish aliases consumed by engine-identity.
-  # Human auth workspaces (admin LDAP and Okta OIDC) do not publish aliases there.
-  identity_auth_components = toset([
-    "auth-approle-vault",
-    "auth-jwt-azure",
-    "auth-jwt-github",
-    "auth-jwt-harness",
-    "auth-jwt-kubernetes",
-    "auth-jwt-terraform",
-    "auth-kerberos-ad",
-    "auth-kerberos-idm",
-    "auth-ldap-ad",
-    "auth-ldap-racf",
-    "auth-msi-azure",
-    "auth-sts-aws",
-    "auth-tls-certificates",
-  ])
-
-  # These addresses are intentionally explicit because each CSV environment
-  # represents a separate Vault deployment. Confirm test and prod before apply.
-  vault_addrs = {
-    dev  = "https://vault-dev.example.com"
-    test = "https://vault-test.example.com"
-    prod = "https://vault-prod.example.com"
-  }
-
-  admin_workspaces = csvdecode(file(local.admin_workspaces_csv_path))
+  admin_workspaces = csvdecode(file("${path.module}/../input-files/admin-workspaces.csv"))
   environments = sort(distinct([
     for row in local.admin_workspaces : row.environment
   ]))
@@ -47,7 +10,7 @@ locals {
       environment       = row.environment
       component         = trimsuffix(row.workspace, "-${row.environment}")
       vault_wif_enabled = true
-      vault_wif_role    = local.default_vault_wif_role
+      vault_wif_role    = var.default_vault_wif_role
       source            = "admin-workspaces.csv"
     }
     # Keep the two generated workspace families authoritative even if they are
@@ -64,7 +27,7 @@ locals {
       environment       = environment
       component         = "auth-jwt-terraform"
       vault_wif_enabled = true
-      vault_wif_role    = local.bootstrap_vault_wif_role
+      vault_wif_role    = var.bootstrap_vault_wif_role
       source            = "generated"
     }
   }
@@ -75,7 +38,7 @@ locals {
       environment       = environment
       component         = "engine-identity"
       vault_wif_enabled = true
-      vault_wif_role    = local.identity_vault_wif_role
+      vault_wif_role    = var.identity_vault_wif_role
       source            = "generated"
     }
   }
@@ -88,7 +51,7 @@ locals {
 
   identity_auth_workspaces = {
     for workspace_name, workspace in local.workspaces : workspace_name => workspace
-    if contains(local.identity_auth_components, workspace.component)
+    if contains(var.identity_auth_components, workspace.component)
   }
 
   workspace_trigger_patterns = {
@@ -115,10 +78,10 @@ locals {
     for workspace_name, workspace in local.workspaces : {
       for key, value in {
         TFC_VAULT_PROVIDER_AUTH              = "true"
-        TFC_VAULT_ADDR                       = local.vault_addrs[workspace.environment]
+        TFC_VAULT_ADDR                       = var.vault_addrs[workspace.environment]
         TFC_VAULT_RUN_ROLE                   = workspace.vault_wif_role
-        TFC_VAULT_AUTH_PATH                  = workspace.component == "auth-jwt-terraform" ? local.bootstrap_vault_wif_auth_path : local.vault_wif_auth_path
-        TFC_VAULT_WORKLOAD_IDENTITY_AUDIENCE = local.vault_wif_audience
+        TFC_VAULT_AUTH_PATH                  = workspace.component == "auth-jwt-terraform" ? var.bootstrap_vault_wif_auth_path : var.vault_wif_auth_path
+        TFC_VAULT_WORKLOAD_IDENTITY_AUDIENCE = var.vault_wif_audience
         } : "${workspace_name}:${key}" => {
         workspace_name = workspace_name
         key            = key

@@ -18,8 +18,8 @@ resource "tfe_workspace" "this" {
   trigger_patterns = local.workspace_trigger_patterns[each.key]
 
   vcs_repo {
-    identifier                 = local.vcs_repository
-    branch                     = local.vcs_branch
+    identifier                 = var.vcs_repository
+    branch                     = var.vcs_branch
     github_app_installation_id = data.tfe_github_app_installation.this.id
   }
 }
@@ -90,8 +90,8 @@ check "admin_workspaces_workspace_names_are_unique" {
 check "vault_addresses_cover_csv_environments" {
   assert {
     condition = (
-      length(setsubtract(toset(local.environments), toset(keys(local.vault_addrs)))) == 0 &&
-      length(setsubtract(toset(keys(local.vault_addrs)), toset(local.environments))) == 0
+      length(setsubtract(toset(local.environments), toset(keys(var.vault_addrs)))) == 0 &&
+      length(setsubtract(toset(keys(var.vault_addrs)), toset(local.environments))) == 0
     )
     error_message = "vault_addrs must have exactly one entry for every unique environment in admin-workspaces.csv."
   }
