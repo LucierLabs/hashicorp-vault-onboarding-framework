@@ -33,6 +33,11 @@ data "tfe_outputs" "auth_kerberos_ad" {
   workspace    = "auth-kerberos-ad-${var.hcp_terraform_workspace_environment}"
 }
 
+data "tfe_outputs" "auth_kerberos_idm" {
+  organization = var.hcp_terraform_organization
+  workspace    = "auth-kerberos-idm-${var.hcp_terraform_workspace_environment}"
+}
+
 data "tfe_outputs" "auth_ldap_ad" {
   organization = var.hcp_terraform_organization
   workspace    = "auth-ldap-ad-${var.hcp_terraform_workspace_environment}"

@@ -20,6 +20,12 @@ variable "active_directory_domains" {
   nullable    = false
 }
 
+variable "idm_domains" {
+  type        = map(any)
+  description = "IdM domain configurations keyed by the short domain name used in Vault auth paths"
+  nullable    = false
+}
+
 variable "kubernetes_clusters" {
   type        = map(any)
   description = "Kubernetes cluster configurations keyed by the short cluster name used in Vault auth paths"

@@ -105,6 +105,7 @@ Workload CSVs start with `application`, `sub-application`, and `environment`. Au
 | auth | [`jwt-kubernetes-<cluster>`](auth-jwt-kubernetes/README.md) | `jwt` | `cluster`<br>`namespace` |
 | auth | [`jwt-terraform`](auth-jwt-terraform/README.md) | `jwt` | `organization`<br>`project`<br>`workspace` |
 | auth | [`kerberos-ad-<domain>`](auth-kerberos-ad/README.md) | `kerberos` | `domain`<br>`account` |
+| auth | [`kerberos-idm-<domain>`](auth-kerberos-idm/README.md) | `kerberos` | `domain`<br>`account` |
 | auth | [`ldap-ad-<domain>`](auth-ldap-ad/README.md) | `ldap` | `domain`<br>`account` |
 | auth | [`ldap-racf-<domain>`](auth-ldap-racf/README.md) | `ldap` | `domain`<br>`account` |
 | auth | [`msi-azure`](auth-msi-azure/README.md) | `azure` | `managed-identity-name`<br>`managed-identity-client-id`<br>`managed-identity-object-id` |

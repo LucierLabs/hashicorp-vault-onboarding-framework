@@ -20,6 +20,7 @@ locals {
     "auth-jwt-kubernetes",
     "auth-jwt-terraform",
     "auth-kerberos-ad",
+    "auth-kerberos-idm",
     "auth-ldap-ad",
     "auth-ldap-racf",
     "auth-msi-azure",

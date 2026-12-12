@@ -19,6 +19,7 @@ auth_jwt_kubernetes_input_file      = "../input-files/auth-jwt-kubernetes.csv"
 auth_jwt_terraform_input_file       = "../input-files/auth-jwt-terraform.csv"
 auth_jwt_terraform_admin_input_file = "../input-files/admin-workspaces.csv"
 auth_kerberos_ad_input_file         = "../input-files/auth-kerberos-ad.csv"
+auth_kerberos_idm_input_file        = "../input-files/auth-kerberos-idm.csv"
 auth_ldap_ad_input_file             = "../input-files/auth-ldap-ad.csv"
 auth_ldap_racf_input_file           = "../input-files/auth-ldap-racf.csv"
 auth_msi_azure_input_file           = "../input-files/auth-msi-azure.csv"
@@ -85,6 +86,21 @@ active_directory_domains = {
     kerberos_group_sam_account_name   = "TODO"
     kerberos_ldap_group_dn            = "TODO"
     kerberos_upn_domain               = "TODO"
+  }
+}
+
+# IdM domains
+idm_domains = {
+  corp = {
+    kerberos_service_account          = "TODO"
+    kerberos_keytab_wo_version        = 1
+    kerberos_ldap_url                 = "TODO"
+    kerberos_ldap_bind_dn             = "TODO"
+    kerberos_ldap_bindpass_wo_version = 1
+    kerberos_ldap_user_dn             = "TODO"
+    kerberos_ldap_group_name          = "TODO"
+    kerberos_ldap_group_dn            = "TODO"
+    kerberos_realm                    = "TODO"
   }
 }
 

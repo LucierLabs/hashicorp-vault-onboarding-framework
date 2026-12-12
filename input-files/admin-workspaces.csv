@@ -6,6 +6,7 @@ dev,,hashicorp-vault-onboarding,auth-jwt-github-dev,admin-auth-jwt-github-policy
 dev,,hashicorp-vault-onboarding,auth-jwt-harness-dev,admin-auth-jwt-harness-policy
 dev,,hashicorp-vault-onboarding,auth-jwt-kubernetes-dev,admin-auth-jwt-kubernetes-policy
 dev,,hashicorp-vault-onboarding,auth-kerberos-ad-dev,admin-auth-kerberos-ad-policy
+dev,,hashicorp-vault-onboarding,auth-kerberos-idm-dev,admin-auth-kerberos-idm-policy
 dev,,hashicorp-vault-onboarding,auth-ldap-ad-dev,admin-auth-ldap-ad-policy
 dev,,hashicorp-vault-onboarding,auth-ldap-racf-dev,admin-auth-ldap-racf-policy
 dev,,hashicorp-vault-onboarding,auth-msi-azure-dev,admin-auth-msi-azure-policy
@@ -30,6 +31,7 @@ test,,hashicorp-vault-onboarding,auth-jwt-github-test,admin-auth-jwt-github-poli
 test,,hashicorp-vault-onboarding,auth-jwt-harness-test,admin-auth-jwt-harness-policy
 test,,hashicorp-vault-onboarding,auth-jwt-kubernetes-test,admin-auth-jwt-kubernetes-policy
 test,,hashicorp-vault-onboarding,auth-kerberos-ad-test,admin-auth-kerberos-ad-policy
+test,,hashicorp-vault-onboarding,auth-kerberos-idm-test,admin-auth-kerberos-idm-policy
 test,,hashicorp-vault-onboarding,auth-ldap-ad-test,admin-auth-ldap-ad-policy
 test,,hashicorp-vault-onboarding,auth-ldap-racf-test,admin-auth-ldap-racf-policy
 test,,hashicorp-vault-onboarding,auth-msi-azure-test,admin-auth-msi-azure-policy
@@ -54,6 +56,7 @@ prod,,hashicorp-vault-onboarding,auth-jwt-github-prod,admin-auth-jwt-github-poli
 prod,,hashicorp-vault-onboarding,auth-jwt-harness-prod,admin-auth-jwt-harness-policy
 prod,,hashicorp-vault-onboarding,auth-jwt-kubernetes-prod,admin-auth-jwt-kubernetes-policy
 prod,,hashicorp-vault-onboarding,auth-kerberos-ad-prod,admin-auth-kerberos-ad-policy
+prod,,hashicorp-vault-onboarding,auth-kerberos-idm-prod,admin-auth-kerberos-idm-policy
 prod,,hashicorp-vault-onboarding,auth-ldap-ad-prod,admin-auth-ldap-ad-policy
 prod,,hashicorp-vault-onboarding,auth-ldap-racf-prod,admin-auth-ldap-racf-policy
 prod,,hashicorp-vault-onboarding,auth-msi-azure-prod,admin-auth-msi-azure-policy

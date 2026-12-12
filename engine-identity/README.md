@@ -18,6 +18,7 @@ Use the [tfvars file for the deployment](../tfvars-environment).
 | `hcp_terraform_workspace_environment` | Deployment suffix used to find the source workspaces, such as `dev`. | Required |
 | `jwt_issuer` | Issuer URL assigned to Vault Identity JWTs. | Required |
 | `active_directory_domains` | AD domain keys used to build auth and secrets engine policy paths. | Required |
+| `idm_domains` | IdM domain keys used to build Kerberos auth policy paths. | Required |
 | `kubernetes_clusters` | Cluster keys used to build auth and secrets engine policy paths. | Required |
 | `racf_domains` | RACF domain keys used to build auth and secrets engine policy paths. | Required |
 

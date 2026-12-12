@@ -12,6 +12,7 @@ resource "vault_identity_entity" "admin_entities" {
     vault_policy.admin_auth_jwt_harness_policy,
     vault_policy.admin_auth_jwt_kubernetes_policy,
     vault_policy.admin_auth_kerberos_ad_policy,
+    vault_policy.admin_auth_kerberos_idm_policy,
     vault_policy.admin_auth_ldap_ad_policy,
     vault_policy.admin_auth_ldap_racf_policy,
     vault_policy.admin_auth_msi_azure_policy,
@@ -222,6 +223,39 @@ EOT
       <<-EOT
 
 path "admin-kv/data/auth-kerberos-ad/*" {
+  capabilities = ["read"]
+}
+EOT
+    ],
+  ))
+}
+
+resource "vault_policy" "admin_auth_kerberos_idm_policy" {
+  name = "admin-auth-kerberos-idm-policy"
+  policy = join("\n\n", concat(
+    [
+      for domain in sort(keys(var.idm_domains)) : <<-EOT
+path "sys/auth/kerberos-idm-${domain}" {
+  capabilities = ["create", "read", "update", "delete", "sudo"]
+}
+
+path "sys/mounts/auth/kerberos-idm-${domain}" {
+  capabilities = ["read"]
+}
+
+path "sys/mounts/auth/kerberos-idm-${domain}/tune" {
+  capabilities = ["read", "update"]
+}
+
+path "auth/kerberos-idm-${domain}/*" {
+  capabilities = ["create", "read", "update", "delete", "list"]
+}
+EOT
+    ],
+    [
+      <<-EOT
+
+path "admin-kv/data/auth-kerberos-idm/*" {
   capabilities = ["read"]
 }
 EOT

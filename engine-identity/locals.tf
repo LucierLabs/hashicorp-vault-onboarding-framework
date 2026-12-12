@@ -6,6 +6,7 @@ locals {
   jwt_kubernetes_aliases   = try(data.tfe_outputs.auth_jwt_kubernetes.nonsensitive_values.aliases, {})
   jwt_terraform_aliases    = data.tfe_outputs.auth_jwt_terraform.nonsensitive_values.aliases
   kerberos_ad_aliases      = try(data.tfe_outputs.auth_kerberos_ad.nonsensitive_values.aliases, {})
+  kerberos_idm_aliases     = try(data.tfe_outputs.auth_kerberos_idm.nonsensitive_values.aliases, {})
   ldap_ad_aliases          = try(data.tfe_outputs.auth_ldap_ad.nonsensitive_values.aliases, {})
   ldap_racf_aliases        = try(data.tfe_outputs.auth_ldap_racf.nonsensitive_values.aliases, {})
   msi_azure_aliases        = try(data.tfe_outputs.auth_msi_azure.nonsensitive_values.aliases, {})
@@ -20,6 +21,7 @@ locals {
     local.jwt_kubernetes_aliases,
     local.jwt_terraform_aliases,
     local.kerberos_ad_aliases,
+    local.kerberos_idm_aliases,
     local.ldap_ad_aliases,
     local.ldap_racf_aliases,
     local.msi_azure_aliases,
